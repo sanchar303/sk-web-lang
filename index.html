@@ -5,6 +5,66 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SK Web Lang</title>
     <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="favicon.png">
+
+    <!-- Primary SEO Meta Tags -->
+    <meta name="title" content="SK Web Lang">
+    <meta name="description" content="SK Web Lang is a single-file browser programming language, interactive IDE, lexer token inspector, and standalone HTML web app exporter created by Sanchar Koirala.">
+    <meta name="keywords" content="SK Web Lang, SKLang, Sanchar Koirala, browser programming language, web IDE, online compiler, custom programming language, indentation syntax">
+    <meta name="author" content="Sanchar Koirala">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#090d14">
+
+    <!-- Open Graph / Social Preview Meta Tags -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SK Web Lang">
+    <meta property="og:title" content="SK Web Lang">
+    <meta property="og:description" content="Write, run, inspect tokens, and export standalone web apps in SKLang directly in your browser.">
+    <meta property="og:image" content="favicon.png">
+    <meta property="og:image:alt" content="SK Web Lang">
+
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="SK Web Lang">
+    <meta name="twitter:description" content="Write, run, inspect tokens, and export standalone web apps in SKLang directly in your browser.">
+    <meta name="twitter:image" content="favicon.png">
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "SK Web Lang",
+      "alternateName": "SKLang Web IDE",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "description": "Single-file browser programming language, interactive IDE, live lexer token inspector, and standalone HTML web app exporter for SKLang.",
+      "image": "favicon.png",
+      "author": {
+        "@type": "Person",
+        "name": "Sanchar Koirala",
+        "url": "https://github.com/sanchar303"
+      },
+      "creator": {
+        "@type": "Person",
+        "name": "Sanchar Koirala"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "featureList": [
+        "Indentation-based SKLang v2.2 lexer, parser, and browser runtime",
+        "Real-time syntax highlighting and error line diagnostics",
+        "Categorized code examples and syntax template insertion",
+        "Live token stream inspector",
+        "Browser text-to-speech synthesis via speak statement",
+        "One-click standalone .html web application export"
+      ]
+    }
+    </script>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -261,7 +321,7 @@
             <div class="bg-surface border-b border-line px-3 h-9 flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2 min-w-0">
                     <img src="favicon.png" alt="" class="w-3.5 h-3.5 object-contain shrink-0">
-                    <input id="filename-input" type="text" value="hello.sk" spellcheck="false"
+                    <input id="filename-input" type="text" value="program.sk" spellcheck="false"
                            class="bg-transparent text-xs font-mono text-slate-200 focus:outline-none focus:bg-elevated px-1.5 py-0.5 rounded w-32 sm:w-36">
                     <span id="dirty-dot" class="hidden w-1.5 h-1.5 rounded-full bg-amber-400"></span>
                 </div>
@@ -313,7 +373,7 @@
                         <div class="flex items-center gap-2 min-w-0">
                             <img id="win-icon" src="favicon.png" alt="" class="w-4 h-4 object-contain shrink-0"
                                  onerror="this.onerror=null; this.src='favicon.png';">
-                            <span id="win-title" class="text-xs font-medium text-slate-200 truncate">hello.sk</span>
+                            <span id="win-title" class="text-xs font-medium text-slate-200 truncate">program.sk</span>
                         </div>
 
                         <div class="flex items-center gap-2 shrink-0">
