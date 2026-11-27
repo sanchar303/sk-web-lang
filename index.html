@@ -1,22 +1,20 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SK Web Lang</title>
-    <!-- Custom Favicon (uses favicon.png alongside index.html) -->
     <link rel="icon" type="image/png" href="favicon.png">
 
-    <!-- Google Fonts: Inter for UI, JetBrains Mono for Code & Terminal -->
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
-            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
@@ -24,15 +22,13 @@
                         mono: ['JetBrains Mono', 'Consolas', 'monospace'],
                     },
                     colors: {
-                        sk: {
-                            bg: '#070a10',
-                            panel: '#0b0f17',
-                            surface: '#0f1522',
-                            elevated: '#161f33',
-                            border: '#1e293b',
-                            accent: '#38bdf8',
-                            emerald: '#10b981',
-                        }
+                        base: '#090d14',
+                        panel: '#0e131d',
+                        surface: '#131a27',
+                        elevated: '#192233',
+                        line: '#1f2a3d',
+                        accent: '#4ea8de',
+                        mint: '#2ec486',
                     }
                 }
             }
@@ -40,53 +36,64 @@
     </script>
 
     <style>
+        :root {
+            --bg-base: #090d14;
+            --bg-panel: #0e131d;
+            --bg-surface: #131a27;
+            --bg-elevated: #192233;
+            --border-line: #1f2a3d;
+            --text-main: #e6edf7;
+            --text-muted: #7c8ba1;
+            --accent: #4ea8de;
+            --mint: #2ec486;
+        }
+
         * {
             box-sizing: border-box;
         }
 
         body {
-            background-color: #070a10;
-            color: #f1f5f9;
+            margin: 0;
+            background-color: var(--bg-base);
+            color: var(--text-main);
             font-family: 'Inter', system-ui, sans-serif;
-            overflow-x: hidden;
+            overflow: hidden;
         }
 
-        /* Custom sleek scrollbars */
+        /* Clean Custom Scrollbars */
         ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
+            width: 7px;
+            height: 7px;
         }
         ::-webkit-scrollbar-track {
-            background: #090d16;
+            background: transparent;
         }
         ::-webkit-scrollbar-thumb {
-            background: #1e293b;
-            border-radius: 4px;
+            background: #233046;
+            border-radius: 999px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #334155;
+            background: #334666;
         }
 
-        /* Synchronized Code Editor Overlay Architecture */
-        .editor-wrapper {
+        /* Synchronized Code Editor */
+        .editor-stage {
             position: relative;
             flex: 1;
             overflow: hidden;
-            background-color: #070a10;
+            background: var(--bg-base);
         }
 
         .editor-layer {
             position: absolute;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100%;
             height: 100%;
             margin: 0;
             padding: 16px;
             font-family: 'JetBrains Mono', Consolas, monospace;
-            font-size: 14px;
+            font-size: 13.5px;
             line-height: 22px;
-            letter-spacing: 0px;
             tab-size: 4;
             -moz-tab-size: 4;
             white-space: pre;
@@ -95,420 +102,414 @@
             outline: none;
         }
 
-        #highlight-backdrop {
+        #highlight-layer {
             z-index: 1;
             pointer-events: none;
-            color: #e2e8f0;
+            color: #dde6f2;
         }
 
-        #code-textarea {
+        #code-input {
             z-index: 2;
             background: transparent;
             color: transparent;
-            caret-color: #38bdf8;
+            caret-color: #4ea8de;
             resize: none;
         }
 
-        #code-textarea::selection {
-            background: rgba(56, 189, 248, 0.25);
+        #code-input::selection {
+            background: rgba(78, 168, 222, 0.24);
         }
 
-        .gutter-line {
+        .gutter-row {
             height: 22px;
             line-height: 22px;
             font-family: 'JetBrains Mono', Consolas, monospace;
-            font-size: 12.5px;
+            font-size: 12px;
         }
 
-        .error-line-highlight {
-            background-color: rgba(244, 63, 94, 0.16);
+        .err-row {
+            background: rgba(244, 63, 94, 0.14);
             border-left: 2px solid #f43f5e;
             display: inline-block;
             width: 100%;
         }
 
-        /* Syntax Highlighting Palette (Matching SK IDE) */
-        .tok-comment { color: #64748b; font-style: italic; }
-        .tok-sstring { color: #34d399; }
-        .tok-dstring { color: #fbbf24; }
-        .tok-keyword { color: #38bdf8; font-weight: 500; }
-        .tok-builtin { color: #a5b4fc; }
-        .tok-number  { color: #f472b6; }
-        .tok-op      { color: #94a3b8; }
+        /* SKLang Syntax Theme */
+        .tok-comment { color: #5c6c84; }
+        .tok-sstring { color: #4ad295; }
+        .tok-dstring { color: #f5b95b; }
+        .tok-keyword { color: #56b6f5; font-weight: 500; }
+        .tok-builtin { color: #a89ef7; }
+        .tok-number  { color: #ea86c2; }
 
-        /* Speaking pulse animation */
-        @keyframes pulseWave {
-            0%, 100% { transform: scaleY(0.4); }
+        /* Active Nav Tab Indicator */
+        .nav-tab {
+            position: relative;
+            transition: color 0.15s ease, background-color 0.15s ease;
+        }
+        .nav-tab.active {
+            background-color: var(--bg-elevated);
+            color: #ffffff;
+            box-shadow: inset 0 0 0 1px #2b3a54;
+        }
+
+        /* Subtle Dropdown Menu */
+        .dropdown-panel {
+            transform-origin: top left;
+            transition: opacity 0.12s ease, transform 0.12s ease;
+        }
+        .dropdown-panel.closed {
+            opacity: 0;
+            transform: scale(0.97);
+            pointer-events: none;
+        }
+
+        /* Voice Speaking Wave */
+        @keyframes barBounce {
+            0%, 100% { transform: scaleY(0.35); }
             50% { transform: scaleY(1); }
         }
-        .voice-bar {
-            animation: pulseWave 0.8s ease-in-out infinite;
+        .speak-bar {
+            animation: barBounce 0.75s ease-in-out infinite;
         }
-        .voice-bar:nth-child(2) { animation-delay: 0.15s; }
-        .voice-bar:nth-child(3) { animation-delay: 0.3s; }
+        .speak-bar:nth-child(2) { animation-delay: 0.15s; }
+        .speak-bar:nth-child(3) { animation-delay: 0.3s; }
     </style>
 </head>
 <body class="h-screen flex flex-col select-none">
 
-    <!-- ===================================================================== -->
-    <!-- 1. TOP APPLICATION BAR                                                -->
-    <!-- ===================================================================== -->
-    <header class="bg-sk-panel border-b border-sk-border px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 z-20">
-        <!-- Brand & Title -->
-        <div class="flex items-center gap-2.5">
-            <div class="w-7 h-7 rounded-lg bg-sk-surface border border-sk-border flex items-center justify-center overflow-hidden shadow-sm">
-                <img id="app-logo-img" src="favicon.png" alt="SK" class="w-5 h-5 object-contain"
-                     onerror="this.style.display='none'; document.getElementById('app-logo-fallback').classList.remove('hidden');">
-                <svg id="app-logo-fallback" class="hidden w-5 h-5 text-sk-accent" viewBox="0 0 24 24" fill="none">
-                    <rect x="2" y="2" width="20" height="20" rx="5" fill="#0ea5e9" fill-opacity="0.2" stroke="#38bdf8" stroke-width="1.8"/>
-                    <text x="12" y="15.5" text-anchor="middle" fill="#38bdf8" font-family="Inter, sans-serif" font-weight="700" font-size="9.5">SK</text>
-                </svg>
+    <!-- =================================================================== -->
+    <!-- TOP HEADER & CATEGORY NAVIGATION                                    -->
+    <!-- =================================================================== -->
+    <header class="bg-panel border-b border-line px-3 sm:px-4 h-12 flex items-center justify-between gap-2 shrink-0 z-30">
+
+        <!-- Left: Brand + File Menu -->
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="flex items-center gap-2 shrink-0">
+                <img src="favicon.png" alt="SK" class="w-6 h-6 rounded-md object-contain">
+                <span class="font-semibold text-sm tracking-tight text-white">SK Web Lang</span>
             </div>
-            <div class="flex items-center gap-2">
-                <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-100">SK Web Lang</h1>
-                <span class="hidden sm:inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20">
-                    v2.2 Engine
-                </span>
+
+            <div class="h-4 w-[1px] bg-line hidden sm:block"></div>
+
+            <!-- File Dropdown -->
+            <div class="relative" id="file-menu-wrap">
+                <button id="btn-file-menu" class="px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-white hover:bg-elevated rounded-md transition flex items-center gap-1">
+                    <span>File</span>
+                    <span class="text-[10px] text-slate-500">▾</span>
+                </button>
+                <div id="file-dropdown" class="dropdown-panel closed absolute left-0 mt-1.5 w-44 bg-surface border border-line rounded-xl shadow-2xl py-1 z-50">
+                    <button id="act-new" class="w-full px-3 py-1.5 text-left text-xs text-slate-200 hover:bg-elevated flex items-center justify-between">
+                        <span>New</span><span class="text-[11px] text-slate-500 font-mono">Ctrl+N</span>
+                    </button>
+                    <button id="act-open" class="w-full px-3 py-1.5 text-left text-xs text-slate-200 hover:bg-elevated flex items-center justify-between">
+                        <span>Open .sk</span><span class="text-[11px] text-slate-500 font-mono">Ctrl+O</span>
+                    </button>
+                    <button id="act-save" class="w-full px-3 py-1.5 text-left text-xs text-slate-200 hover:bg-elevated flex items-center justify-between">
+                        <span>Save .sk</span><span class="text-[11px] text-slate-500 font-mono">Ctrl+S</span>
+                    </button>
+                    <div class="my-1 border-t border-line"></div>
+                    <button id="act-export" class="w-full px-3 py-1.5 text-left text-xs text-accent hover:bg-elevated flex items-center justify-between">
+                        <span>Export .html</span><span class="text-[11px] text-slate-500 font-mono">Web</span>
+                    </button>
+                </div>
             </div>
         </div>
 
-        <!-- Toolbar Actions -->
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <!-- File Operations -->
-            <div class="flex items-center bg-sk-surface border border-sk-border rounded-lg p-0.5">
-                <button id="btn-new" title="New File (Ctrl+N)"
-                        class="px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:text-white hover:bg-sk-elevated rounded-md transition">
-                    New
-                </button>
-                <button id="btn-open" title="Open .sk File (Ctrl+O)"
-                        class="px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:text-white hover:bg-sk-elevated rounded-md transition">
-                    Open
-                </button>
-                <button id="btn-save" title="Download .sk Source (Ctrl+S)"
-                        class="px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:text-white hover:bg-sk-elevated rounded-md transition">
-                    Save .sk
-                </button>
-                <button id="btn-export-html" title="Compile & Export as Standalone Web App (.html)"
-                        class="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-sky-300 hover:text-sky-200 hover:bg-sky-500/10 rounded-md transition">
-                    <span>Export Web App</span>
-                </button>
-            </div>
-
-            <!-- Examples Selector -->
-            <select id="example-select" aria-label="Load Example Program"
-                    class="bg-sk-surface border border-sk-border text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-sk-accent cursor-pointer">
-                <option value="welcome">Example: Hello &amp; Input</option>
-                <option value="conditionals">Example: Branching (False)</option>
-                <option value="loops">Example: Repeat Loops</option>
-                <option value="functions">Example: Functions (make/back)</option>
-                <option value="assistant">Example: Voice &amp; Run</option>
-            </select>
-
-            <!-- Docs & Tokens Buttons -->
-            <button id="btn-docs"
-                    class="px-2.5 py-1.5 text-xs font-medium bg-sk-surface hover:bg-sk-elevated text-slate-200 border border-sk-border rounded-lg transition">
-                Syntax Guide
+        <!-- Center: Category Navigation Sections -->
+        <nav aria-label="Sections" class="flex items-center bg-base/80 border border-line rounded-lg p-0.5 gap-0.5 overflow-x-auto">
+            <button data-view="workspace" class="nav-tab active px-3 py-1 text-xs font-medium text-slate-400 hover:text-white rounded-md">
+                Workspace
             </button>
-
-            <!-- Run / Stop Buttons -->
-            <button id="btn-run" title="Compile & Run (F5)"
-                    class="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 rounded-lg shadow-sm shadow-emerald-500/20 transition cursor-pointer">
-                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 16 16"><path d="M4 2.5l9 5.5-9 5.5v-11z"/></svg>
-                <span>Run (F5)</span>
+            <button data-view="examples" class="nav-tab px-3 py-1 text-xs font-medium text-slate-400 hover:text-white rounded-md">
+                Examples
             </button>
-            <button id="btn-stop" title="Stop Execution" disabled
-                    class="hidden items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-rose-500 hover:bg-rose-400 text-white rounded-lg shadow-sm transition cursor-pointer">
-                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="1.5"/></svg>
+            <button data-view="syntax" class="nav-tab px-3 py-1 text-xs font-medium text-slate-400 hover:text-white rounded-md">
+                Syntax
+            </button>
+            <button data-view="tokens" class="nav-tab px-3 py-1 text-xs font-medium text-slate-400 hover:text-white rounded-md">
+                Tokens
+            </button>
+        </nav>
+
+        <!-- Right: Run / Stop Controls -->
+        <div class="flex items-center gap-2 shrink-0">
+            <button id="btn-run" title="Run (F5)"
+                    class="px-3.5 py-1.5 text-xs font-semibold bg-mint hover:brightness-110 active:brightness-95 text-slate-950 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
+                <span class="text-[10px]">▶</span>
+                <span>Run</span>
+                <span class="hidden md:inline text-[10px] opacity-75 font-mono">F5</span>
+            </button>
+            <button id="btn-stop" title="Stop"
+                    class="hidden px-3.5 py-1.5 text-xs font-semibold bg-rose-500 hover:bg-rose-400 text-white rounded-lg transition items-center gap-1.5 cursor-pointer">
+                <span class="text-[10px]">■</span>
                 <span>Stop</span>
             </button>
         </div>
     </header>
 
-    <!-- Hidden file input for opening local .sk files -->
-    <input type="file" id="file-input" accept=".sk,.txt" class="hidden">
+    <input type="file" id="hidden-file-picker" accept=".sk,.txt" class="hidden">
 
-    <!-- ===================================================================== -->
-    <!-- 2. MAIN WORKSPACE (SPLIT EDITOR + RUNTIME TERMINAL)                   -->
-    <!-- ===================================================================== -->
-    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+    <!-- =================================================================== -->
+    <!-- VIEW 1: WORKSPACE (SPLIT EDITOR + RUNTIME WINDOW)                   -->
+    <!-- =================================================================== -->
+    <main id="view-workspace" class="flex-1 flex flex-col lg:flex-row overflow-hidden">
 
-        <!-- LEFT PANE: SK SOURCE CODE EDITOR -->
-        <section class="w-full lg:w-1/2 h-1/2 lg:h-full flex flex-col border-b lg:border-b-0 lg:border-r border-sk-border">
-            <!-- Editor Tab & Quick Snippets Bar -->
-            <div class="bg-sk-surface border-b border-sk-border px-3 py-1.5 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-sky-400"></span>
-                    <input id="filename-input" type="text" value="program.sk" spellcheck="false"
-                           class="bg-transparent text-xs font-mono font-medium text-slate-200 focus:outline-none focus:bg-sk-elevated px-1.5 py-0.5 rounded w-32 sm:w-40"
-                           title="Click to rename .sk file">
-                    <span id="dirty-indicator" class="hidden text-xs text-amber-400 font-bold">*</span>
+        <!-- Left Pane: Code Editor -->
+        <section class="w-full lg:w-1/2 h-1/2 lg:h-full flex flex-col border-b lg:border-b-0 lg:border-r border-line">
+            <!-- Sub-bar: File Name & Keyword Palette -->
+            <div class="bg-surface border-b border-line px-3 h-9 flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <img src="favicon.png" alt="" class="w-3.5 h-3.5 object-contain shrink-0">
+                    <input id="filename-input" type="text" value="hello.sk" spellcheck="false"
+                           class="bg-transparent text-xs font-mono text-slate-200 focus:outline-none focus:bg-elevated px-1.5 py-0.5 rounded w-32 sm:w-36">
+                    <span id="dirty-dot" class="hidden w-1.5 h-1.5 rounded-full bg-amber-400"></span>
                 </div>
 
-                <!-- Quick Keyword Chips -->
-                <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-                    <span class="text-[11px] text-slate-500 mr-1 hidden sm:inline">Insert:</span>
-                    <button data-snippet="head 'My Web App'" class="snippet-btn px-2 py-0.5 text-[11px] font-mono bg-sk-panel hover:bg-sk-elevated text-sky-300 border border-sk-border rounded transition">head</button>
-                    <button data-snippet="store 'Enter value: ' into val" class="snippet-btn px-2 py-0.5 text-[11px] font-mono bg-sk-panel hover:bg-sk-elevated text-emerald-300 border border-sk-border rounded transition">store</button>
-                    <button data-snippet="say 'Hello '" class="snippet-btn px-2 py-0.5 text-[11px] font-mono bg-sk-panel hover:bg-sk-elevated text-sky-300 border border-sk-border rounded transition">say</button>
-                    <button data-snippet="repeat 5&#10;    say 'Looping'" class="snippet-btn px-2 py-0.5 text-[11px] font-mono bg-sk-panel hover:bg-sk-elevated text-sky-300 border border-sk-border rounded transition">repeat</button>
-                    <button data-snippet="make greet(name)&#10;    say 'Hi ' name&#10;    back name&#10;end" class="snippet-btn px-2 py-0.5 text-[11px] font-mono bg-sk-panel hover:bg-sk-elevated text-indigo-300 border border-sk-border rounded transition">make</button>
+                <!-- Quick Keyword Insert -->
+                <div class="flex items-center gap-1 overflow-x-auto">
+                    <button data-ins="head 'My App' with 'favicon.png'" class="kw-chip px-2 py-0.5 text-[11px] font-mono text-sky-300 bg-panel hover:bg-elevated border border-line rounded">head</button>
+                    <button data-ins="store 'Input: ' into val" class="kw-chip px-2 py-0.5 text-[11px] font-mono text-emerald-300 bg-panel hover:bg-elevated border border-line rounded">store</button>
+                    <button data-ins="say " class="kw-chip px-2 py-0.5 text-[11px] font-mono text-sky-300 bg-panel hover:bg-elevated border border-line rounded">say</button>
+                    <button data-ins="repeat 3&#10;    say 'Hi'" class="kw-chip px-2 py-0.5 text-[11px] font-mono text-sky-300 bg-panel hover:bg-elevated border border-line rounded">repeat</button>
+                    <button data-ins="make fn(x)&#10;    back x&#10;end" class="kw-chip px-2 py-0.5 text-[11px] font-mono text-indigo-300 bg-panel hover:bg-elevated border border-line rounded">make</button>
                 </div>
             </div>
 
-            <!-- Editor Body: Line Numbers Gutter + Overlay Textarea -->
-            <div class="flex-1 flex overflow-hidden relative">
-                <div id="line-gutter" class="w-12 bg-[#0a0e16] border-r border-sk-border/70 py-4 pr-2.5 text-right select-none overflow-hidden text-slate-600">
-                    <div class="gutter-line">1</div>
+            <!-- Editor Core -->
+            <div class="flex-1 flex overflow-hidden">
+                <div id="gutter" class="w-11 bg-[#0b0f18] border-r border-line py-4 pr-2.5 text-right select-none overflow-hidden text-slate-600">
+                    <div class="gutter-row">1</div>
                 </div>
-                <div class="editor-wrapper">
-                    <pre id="highlight-backdrop" class="editor-layer" aria-hidden="true"></pre>
-                    <textarea id="code-textarea" class="editor-layer" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="// Write your SKLang code here..."></textarea>
+                <div class="editor-stage">
+                    <pre id="highlight-layer" class="editor-layer" aria-hidden="true"></pre>
+                    <textarea id="code-input" class="editor-layer" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
                 </div>
             </div>
         </section>
 
-        <!-- RIGHT PANE: COMPILER OUTPUT & VIRTUAL SK RUNTIME WINDOW -->
-        <section class="w-full lg:w-1/2 h-1/2 lg:h-full flex flex-col bg-[#080c14]">
-
-            <!-- Compiler Build Log Bar -->
-            <div class="bg-sk-panel border-b border-sk-border px-3.5 py-2 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 text-xs font-mono truncate">
-                    <span class="text-slate-500 font-semibold uppercase tracking-wider text-[10px]">Compiler</span>
-                    <span id="compiler-log-badge" class="text-slate-300 truncate">Ready to compile .sk source</span>
+        <!-- Right Pane: Compiler Strip + Virtual Window -->
+        <section class="w-full lg:w-1/2 h-1/2 lg:h-full flex flex-col bg-base">
+            <!-- Sub-bar: Build Log & Console Controls -->
+            <div class="bg-surface border-b border-line px-3.5 h-9 flex items-center justify-between gap-2 shrink-0">
+                <div id="build-strip" class="text-xs font-mono text-slate-400 truncate">
+                    Ready
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <!-- Voice / TTS Toggle -->
-                    <button id="btn-tts-toggle" title="Toggle Text-to-Speech for 'speak' command"
-                            class="flex items-center gap-1.5 px-2 py-1 text-[11px] font-medium bg-sk-surface hover:bg-sk-elevated text-slate-300 border border-sk-border rounded-md transition">
-                        <span id="tts-icon">🔊</span>
-                        <span id="tts-label" class="hidden sm:inline">TTS On</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="btn-tts" class="px-2 py-0.5 text-[11px] font-medium bg-panel hover:bg-elevated text-slate-300 border border-line rounded">
+                        Voice: On
                     </button>
-                    <!-- Token Inspector Toggle -->
-                    <button id="btn-tokens" title="Inspect Lexer Tokens"
-                            class="px-2 py-1 text-[11px] font-medium bg-sk-surface hover:bg-sk-elevated text-slate-300 border border-sk-border rounded-md transition">
-                        Tokens
-                    </button>
-                    <!-- Clear Console -->
-                    <button id="btn-clear" title="Clear Console Output"
-                            class="px-2 py-1 text-[11px] font-medium bg-sk-surface hover:bg-sk-elevated text-sky-400 border border-sk-border rounded-md transition">
+                    <button id="btn-clear" class="px-2 py-0.5 text-[11px] font-medium bg-panel hover:bg-elevated text-accent border border-line rounded">
                         Clear
                     </button>
                 </div>
             </div>
 
-            <!-- Virtual Executed Application Window (Reflects `head 'Title' with 'icon'`) -->
+            <!-- Virtual Executed Window -->
             <div class="flex-1 p-3 sm:p-4 flex flex-col overflow-hidden">
-                <div class="flex-1 rounded-xl border border-sk-border bg-[#060911] shadow-2xl flex flex-col overflow-hidden">
-                    <!-- Virtual Program Window Titlebar -->
-                    <div class="bg-[#0e1422] border-b border-sk-border px-3.5 py-2 flex items-center justify-between">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <!-- Window Icon (updated by `head 'Title' with 'icon'`) -->
-                            <div class="w-4 h-4 rounded flex items-center justify-center overflow-hidden shrink-0">
-                                <img id="runtime-win-icon" src="favicon.png" alt="" class="w-4 h-4 object-contain"
-                                     onerror="this.style.display='none'; document.getElementById('runtime-win-icon-fallback').classList.remove('hidden');">
-                                <span id="runtime-win-icon-fallback" class="hidden w-2.5 h-2.5 rounded-full bg-sky-400"></span>
-                            </div>
-                            <span id="runtime-win-title" class="text-xs font-semibold text-slate-200 truncate">
-                                SK Web Console — program.sk
-                            </span>
+                <div class="flex-1 rounded-xl border border-line bg-panel shadow-xl flex flex-col overflow-hidden">
+                    <!-- Window Titlebar -->
+                    <div class="bg-surface border-b border-line px-3.5 h-9 flex items-center justify-between shrink-0">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <img id="win-icon" src="favicon.png" alt="" class="w-4 h-4 object-contain shrink-0"
+                                 onerror="this.onerror=null; this.src='favicon.png';">
+                            <span id="win-title" class="text-xs font-medium text-slate-200 truncate">hello.sk</span>
                         </div>
 
-                        <div class="flex items-center gap-2">
-                            <!-- Voice Speaking Indicator -->
-                            <div id="speaking-indicator" class="hidden items-center gap-1 px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/30 text-[10px] text-sky-300 font-medium">
-                                <span class="flex items-end gap-0.5 h-2.5">
-                                    <span class="voice-bar w-0.5 h-full bg-sky-400 rounded-full"></span>
-                                    <span class="voice-bar w-0.5 h-full bg-sky-400 rounded-full"></span>
-                                    <span class="voice-bar w-0.5 h-full bg-sky-400 rounded-full"></span>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <div id="speak-badge" class="hidden items-center gap-1 px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 text-[10px] font-medium">
+                                <span class="flex items-end gap-0.5 h-2">
+                                    <span class="speak-bar w-0.5 h-full bg-sky-400"></span>
+                                    <span class="speak-bar w-0.5 h-full bg-sky-400"></span>
+                                    <span class="speak-bar w-0.5 h-full bg-sky-400"></span>
                                 </span>
-                                <span>Speaking</span>
+                                <span>Speak</span>
                             </div>
-                            <span id="runtime-state-pill" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+                            <span id="state-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-elevated text-slate-400">
                                 IDLE
                             </span>
                         </div>
                     </div>
 
-                    <!-- Terminal Output Stream -->
-                    <div id="terminal-output" class="flex-1 p-4 font-mono text-sm leading-relaxed overflow-y-auto select-text space-y-1">
-                        <div class="text-slate-500 text-xs">
-                            SK Web Lang Runtime v2.2 initialized. Press <span class="text-emerald-400 font-semibold">Run (F5)</span> to compile and execute your code.
-                        </div>
-                    </div>
+                    <!-- Output Stream -->
+                    <div id="console-stream" class="flex-1 p-4 font-mono text-[13.5px] leading-relaxed overflow-y-auto select-text space-y-1"></div>
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- ===================================================================== -->
-    <!-- 3. BOTTOM STATUS BAR                                                  -->
-    <!-- ===================================================================== -->
-    <footer class="bg-sk-panel border-t border-sk-border px-3 sm:px-4 py-1 flex items-center justify-between text-[11px] text-slate-400">
-        <div id="status-left" class="truncate">Ready</div>
-        <div id="status-right" class="font-mono text-sky-300/90 shrink-0">
-            Ln 1, Col 1 &nbsp;|&nbsp; UTF-8 &nbsp;|&nbsp; SKLang (.sk)
+    <!-- =================================================================== -->
+    <!-- VIEW 2: EXAMPLES (CATEGORIZED PRESETS)                              -->
+    <!-- =================================================================== -->
+    <section id="view-examples" class="hidden flex-1 overflow-y-auto p-4 sm:p-6">
+        <div class="max-w-5xl mx-auto">
+            <!-- Category Filter Pills -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div id="example-cats" class="flex flex-wrap items-center gap-1.5">
+                    <button data-cat="all" class="ex-cat-btn active px-3 py-1.5 text-xs font-medium rounded-lg bg-elevated text-white border border-line">All</button>
+                    <button data-cat="basics" class="ex-cat-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-panel text-slate-400 hover:text-white border border-line">Basics</button>
+                    <button data-cat="branching" class="ex-cat-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-panel text-slate-400 hover:text-white border border-line">Branching</button>
+                    <button data-cat="loops" class="ex-cat-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-panel text-slate-400 hover:text-white border border-line">Loops</button>
+                    <button data-cat="functions" class="ex-cat-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-panel text-slate-400 hover:text-white border border-line">Functions</button>
+                    <button data-cat="system" class="ex-cat-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-panel text-slate-400 hover:text-white border border-line">Voice &amp; Run</button>
+                </div>
+            </div>
+
+            <!-- Cards Grid -->
+            <div id="examples-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: SYNTAX REFERENCE (CATEGORIZED SECTIONS)                     -->
+    <!-- =================================================================== -->
+    <section id="view-syntax" class="hidden flex-1 overflow-y-auto p-4 sm:p-6">
+        <div class="max-w-5xl mx-auto">
+            <!-- Syntax Category Selector -->
+            <div id="syntax-cats" class="flex flex-wrap items-center gap-1.5 mb-5">
+                <button data-scat="all" class="syn-cat-btn active px-3 py-1.5 text-xs font-medium rounded-lg bg-elevated text-white border border-line">All</button>
+                <button data-scat="io" class="syn-cat-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-panel text-slate-400 hover:text-white border border-line">Window &amp; I/O</button>
+                <button data-scat="vars" class="syn-cat-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-panel text-slate-400 hover:text-white border border-line">Variables</button>
+                <button data-scat="flow" class="syn-cat-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-panel text-slate-400 hover:text-white border border-line">Conditions &amp; Loops</button>
+                <button data-scat="funcs" class="syn-cat-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-panel text-slate-400 hover:text-white border border-line">Functions</button>
+                <button data-scat="builtins" class="syn-cat-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-panel text-slate-400 hover:text-white border border-line">Built-ins</button>
+            </div>
+
+            <div id="syntax-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: TOKEN INSPECTOR                                             -->
+    <!-- =================================================================== -->
+    <section id="view-tokens" class="hidden flex-1 overflow-y-auto p-4 sm:p-6">
+        <div class="max-w-5xl mx-auto">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                    <img src="favicon.png" alt="" class="w-4 h-4 object-contain">
+                    <span id="token-summary" class="text-xs font-mono text-slate-300">0 tokens</span>
+                </div>
+                <button id="btn-refresh-tokens" class="px-3 py-1 text-xs font-medium bg-surface hover:bg-elevated text-slate-200 border border-line rounded-lg">
+                    Refresh
+                </button>
+            </div>
+            <div id="token-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 font-mono text-xs select-text"></div>
+        </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BOTTOM STATUS BAR                                                   -->
+    <!-- =================================================================== -->
+    <footer class="bg-panel border-t border-line px-3 sm:px-4 h-7 flex items-center justify-between text-[11px] text-slate-400 shrink-0">
+        <div id="status-msg" class="truncate">Ready</div>
+        <div id="status-caret" class="font-mono text-slate-300 shrink-0">Ln 1, Col 1 &nbsp;|&nbsp; .sk</div>
     </footer>
 
-    <!-- ===================================================================== -->
-    <!-- 4. SYNTAX REFERENCE & DOCS MODAL                                      -->
-    <!-- ===================================================================== -->
-    <div id="docs-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-sk-panel border border-sk-border rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
-            <div class="px-5 py-3.5 bg-sk-surface border-b border-sk-border flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
-                    <h2 class="text-sm sm:text-base font-bold text-white">SK Web Lang — Syntax &amp; Language Reference (v2.2)</h2>
-                </div>
-                <button id="btn-close-docs" class="text-slate-400 hover:text-white px-2 py-1 rounded-lg hover:bg-sk-elevated text-sm font-bold">✕</button>
-            </div>
-            <div class="p-5 overflow-y-auto space-y-5 text-xs sm:text-sm text-slate-300 select-text">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="bg-sk-surface p-3.5 rounded-xl border border-sk-border">
-                        <h3 class="font-bold text-sky-400 mb-1.5">1. Window Header &amp; Output</h3>
-                        <pre class="font-mono text-xs text-slate-200 bg-sk-bg p-2.5 rounded-lg overflow-x-auto">head 'My App' with 'favicon.png'
-say 'Hello, ' user '!'
-line
-line 2
-speak 'Welcome to SK Web Lang'</pre>
-                        <p class="text-xs text-slate-400 mt-2"><code class="text-sky-300">say</code> concatenates space-separated values automatically. <code class="text-sky-300">speak</code> uses browser Text-to-Speech.</p>
-                    </div>
-
-                    <div class="bg-sk-surface p-3.5 rounded-xl border border-sk-border">
-                        <h3 class="font-bold text-emerald-400 mb-1.5">2. Variables &amp; User Input</h3>
-                        <pre class="font-mono text-xs text-slate-200 bg-sk-bg p-2.5 rounded-lg overflow-x-auto">store 10 into score
-store + 5 into score
-store - 2 into score
-store 'Your name: ' into name</pre>
-                        <p class="text-xs text-slate-400 mt-2">Single-quoted prompt strings in <code class="text-emerald-300">store '...' into var</code> pause and read user input (auto-converting numbers).</p>
-                    </div>
-
-                    <div class="bg-sk-surface p-3.5 rounded-xl border border-sk-border">
-                        <h3 class="font-bold text-amber-400 mb-1.5">3. Conditionals (No 'if' keyword!)</h3>
-                        <pre class="font-mono text-xs text-slate-200 bg-sk-bg p-2.5 rounded-lg overflow-x-auto">score >= 90
-    say 'Grade A'
-False score >= 75
-    say 'Grade B'
-False
-    say 'Keep practicing!'
-end</pre>
-                        <p class="text-xs text-slate-400 mt-2">Any condition followed by an indented block acts as an <code class="text-amber-300">if</code>. Use <code class="text-amber-300">False &lt;cond&gt;</code> for else-if and <code class="text-amber-300">False</code> for else.</p>
-                    </div>
-
-                    <div class="bg-sk-surface p-3.5 rounded-xl border border-sk-border">
-                        <h3 class="font-bold text-pink-400 mb-1.5">4. Loops &amp; Functions</h3>
-                        <pre class="font-mono text-xs text-slate-200 bg-sk-bg p-2.5 rounded-lg overflow-x-auto">repeat 3
-    say 'Hip hip hooray!'
-
-repeat a:i (i < 5) store + 1 into i
-    say 'Count: ' i
-
-make square(n)
-    back n * n
-end</pre>
-                        <p class="text-xs text-slate-400 mt-2">Supports both fixed-count <code class="text-pink-300">repeat N</code> and stepped conditional <code class="text-pink-300">repeat a:var (cond) store ...</code> loops.</p>
-                    </div>
-                </div>
-
-                <div class="bg-sk-surface p-3.5 rounded-xl border border-sk-border">
-                    <h3 class="font-bold text-indigo-400 mb-1.5">5. Built-In Functions &amp; Shell Commands</h3>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs text-slate-200">
-                        <div class="bg-sk-bg px-2.5 py-1.5 rounded">add(a, b)</div>
-                        <div class="bg-sk-bg px-2.5 py-1.5 rounded">sub(a, b)</div>
-                        <div class="bg-sk-bg px-2.5 py-1.5 rounded">mul(a, b)</div>
-                        <div class="bg-sk-bg px-2.5 py-1.5 rounded">div(a, b)</div>
-                        <div class="bg-sk-bg px-2.5 py-1.5 rounded">mod(a, b)</div>
-                        <div class="bg-sk-bg px-2.5 py-1.5 rounded">pow(a, b)</div>
-                        <div class="bg-sk-bg px-2.5 py-1.5 rounded">sqrt(x)</div>
-                        <div class="bg-sk-bg px-2.5 py-1.5 rounded">abs(x)</div>
-                        <div class="bg-sk-bg px-2.5 py-1.5 rounded">round(x)</div>
-                        <div class="bg-sk-bg px-2.5 py-1.5 rounded">min(a, b)</div>
-                        <div class="bg-sk-bg px-2.5 py-1.5 rounded">max(a, b)</div>
-                        <div class="bg-sk-bg px-2.5 py-1.5 rounded">len(s)</div>
-                        <div class="bg-sk-bg px-2.5 py-1.5 rounded">upper(s)</div>
-                        <div class="bg-sk-bg px-2.5 py-1.5 rounded">lower(s)</div>
-                        <div class="bg-sk-bg px-2.5 py-1.5 rounded">str(x)</div>
-                        <div class="bg-sk-bg px-2.5 py-1.5 rounded">num(x)</div>
-                    </div>
-                    <p class="text-xs text-slate-400 mt-2">
-                        Logical operators: <code class="text-sky-300">and</code>, <code class="text-sky-300">or</code>, <code class="text-sky-300">not</code>.
-                        Shell command execution: <code class="text-sky-300">run 'date'</code> or capture output via <code class="text-sky-300">store run 'whoami' into user</code>.
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- 5. TOKEN INSPECTOR MODAL                                              -->
-    <!-- ===================================================================== -->
-    <div id="tokens-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-sk-panel border border-sk-border rounded-2xl max-w-2xl w-full max-h-[80vh] flex flex-col shadow-2xl overflow-hidden">
-            <div class="px-5 py-3 bg-sk-surface border-b border-sk-border flex items-center justify-between">
-                <h2 class="text-sm font-bold text-white">SKLexer — Live Token Stream</h2>
-                <button id="btn-close-tokens" class="text-slate-400 hover:text-white px-2 py-1 rounded-lg hover:bg-sk-elevated text-sm font-bold">✕</button>
-            </div>
-            <div id="tokens-list" class="p-4 overflow-y-auto font-mono text-xs grid grid-cols-1 sm:grid-cols-2 gap-1.5 select-text"></div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- 6. COMPLETE SKLANG v2.2 LEXER, PARSER & WEB RUNTIME ENGINE            -->
-    <!-- ===================================================================== -->
+    <!-- =================================================================== -->
+    <!-- SKLANG v2.2 COMPILER, RUNTIME & UI ENGINE                           -->
+    <!-- =================================================================== -->
     <script>
     (() => {
         "use strict";
 
-        // =====================================================================
-        // SECTION A: EXAMPLE PROGRAMS LIBRARY
-        // =====================================================================
-        const EXAMPLES = {
-            welcome: `// SK Web Lang — Welcome & Interactive Input
-head 'SK Web Greeting App' with 'favicon.png'
-
-say '=== Welcome to SK Web Lang v2.2 ==='
-line
+        // =================================================================
+        // 1. EXACT SKLANG v2.2 EXAMPLES (STRICTLY AUTHENTIC SYNTAX)
+        // =================================================================
+        const EXAMPLE_ITEMS = [
+            {
+                id: "hello",
+                cat: "basics",
+                title: "Greeting & Input",
+                file: "hello.sk",
+                code: `// SKLang Program
+head 'My SK App' with 'favicon.png'
 
 store 'Enter your name: ' into user
-store 'Enter your birth year: ' into birthYear
+say 'Hello, ' user '!'`
+            },
+            {
+                id: "math_io",
+                cat: "basics",
+                title: "Arithmetic & Compound Store",
+                file: "calc.sk",
+                code: `head 'Calculator' with 'favicon.png'
 
-store 2026 - birthYear into age
-say 'Hello, ' upper(user) '!'
-say 'You are approximately ' age ' years old.'
-speak 'Hello ' user ', welcome to SK Web Lang!'`,
+store 'First number: ' into a
+store 'Second number: ' into b
 
-            conditionals: `// SK Web Lang — Indentation-Based Branching (No 'if' keyword!)
-head 'Smart Temperature Advisor'
+say 'Sum: ' (a + b)
+say 'Diff: ' (a - b)
+say 'Prod: ' (a * b)
 
-store 'Enter current temperature (°C): ' into temp
+store + 10 into a
+say 'a + 10 = ' a`
+            },
+            {
+                id: "branch",
+                cat: "branching",
+                title: "Conditionals (False / end)",
+                file: "grade.sk",
+                code: `head 'Grade Check' with 'favicon.png'
 
-temp >= 35
-    say 'Extreme heat alert! Stay hydrated.'
-    speak 'Extreme heat alert!'
-False temp >= 22
-    say 'Pleasant warm weather outside.'
-False temp >= 10
-    say 'Cool breeze. Grab a light jacket.'
+store 'Score (0-100): ' into score
+
+score >= 90
+    say 'Grade: A'
+False score >= 75
+    say 'Grade: B'
+False score >= 50
+    say 'Grade: C'
 False
-    say 'Cold weather! Bundle up warm.'
-end`,
+    say 'Grade: F'
+end`
+            },
+            {
+                id: "logic",
+                cat: "branching",
+                title: "Logical Operators (and / or / not)",
+                file: "access.sk",
+                code: `head 'Access Check' with 'favicon.png'
 
-            loops: `// SK Web Lang — Fixed & Conditional Repeat Loops
-head 'Loop Master Demo'
+store 'Age: ' into age
+store True into hasPass
 
-say '1. Fixed-count repeat loop:'
-repeat 3
-    say '   -> Running fixed step!'
-end
-line
+age >= 18 and hasPass
+    say 'Access granted'
+False not hasPass
+    say 'Pass required'
+False
+    say 'Underage'
+end`
+            },
+            {
+                id: "repeat_fixed",
+                cat: "loops",
+                title: "Fixed Repeat Loop",
+                file: "repeat_fixed.sk",
+                code: `head 'Fixed Repeat' with 'favicon.png'
 
-say '2. Stepped conditional loop (repeat a:i):'
+store 'Count: ' into n
+repeat n
+    say 'Step'
+end`
+            },
+            {
+                id: "repeat_step",
+                cat: "loops",
+                title: "Stepped Repeat (repeat a:i)",
+                file: "repeat_step.sk",
+                code: `head 'Stepped Repeat' with 'favicon.png'
+
 repeat a:i (i <= 5) store + 1 into i
-    say '   i = ' i ' | squared = ' pow(i, 2)
-end`,
-
-            functions: `// SK Web Lang — User-Defined Functions (make / back)
-head 'Math & Recursion Lab'
+    say i ' ^ 2 = ' pow(i, 2)
+end`
+            },
+            {
+                id: "func_rec",
+                cat: "functions",
+                title: "Functions & Recursion (make / back)",
+                file: "factorial.sk",
+                code: `head 'Factorial' with 'favicon.png'
 
 make factorial(n)
     n <= 1
@@ -517,66 +518,120 @@ make factorial(n)
     back n * factorial(n - 1)
 end
 
-make hypotenuse(a, b)
-    store pow(a, 2) + pow(b, 2) into c2
-    back sqrt(c2)
-end
+store 'Number: ' into n
+say n '! = ' factorial(n)`
+            },
+            {
+                id: "voice_run",
+                cat: "system",
+                title: "Speak & Run",
+                file: "assistant.sk",
+                code: `head 'Voice & Run' with 'favicon.png'
 
-store 'Enter a number (1-12) for factorial: ' into numVal
-say 'Factorial of ' numVal ' = ' factorial(numVal)
-line
-say 'Hypotenuse of 3 and 4 = ' hypotenuse(3, 4)`,
-
-            assistant: `// SK Web Lang — Shell Runner & Voice Assistant
-head 'SK Web Assistant' with 'favicon.png'
-
-store run 'whoami' into currentUser
 store run 'date' into today
-
-say 'Logged in as: ' currentUser
-say 'System Date:  ' today
+say 'Date: ' today
 line
 
-store 'Ask me to say something: ' into phrase
-say 'Speaking: "' phrase '"'
+store 'Phrase: ' into phrase
+say phrase
 speak phrase`
-        };
+            }
+        ];
 
-        // =====================================================================
-        // SECTION B: ERROR CLASSES
-        // =====================================================================
-        class SKCompileError extends Error {
-            constructor(line, message) {
-                super(message);
-                this.name = "SKCompileError";
+        // =================================================================
+        // 2. SYNTAX REFERENCE ITEMS (100% EXACT TO compiler.bat)
+        // =================================================================
+        const SYNTAX_ITEMS = [
+            {
+                scat: "io",
+                title: "head & with",
+                code: `head 'App Title' with 'favicon.png'`,
+                insert: `head 'App Title' with 'favicon.png'`
+            },
+            {
+                scat: "io",
+                title: "say & line",
+                code: `say 'Value: ' x\nline\nline 2`,
+                insert: `say 'Value: ' x\nline`
+            },
+            {
+                scat: "io",
+                title: "speak & run",
+                code: `speak 'Hello'\nrun 'date'\nstore run 'whoami' into user`,
+                insert: `speak 'Hello'`
+            },
+            {
+                scat: "vars",
+                title: "store & Input Prompt",
+                code: `store 10 into x\nstore "Text" into msg\nstore 'Enter value: ' into val`,
+                insert: `store 'Enter value: ' into val`
+            },
+            {
+                scat: "vars",
+                title: "Compound store",
+                code: `store + 5 into x\nstore - 2 into x\nstore * 3 into x\nstore / 2 into x\nstore % 2 into x`,
+                insert: `store + 1 into x`
+            },
+            {
+                scat: "flow",
+                title: "Conditions (False / end)",
+                code: `x > 10\n    say 'High'\nFalse x == 10\n    say 'Equal'\nFalse\n    say 'Low'\nend`,
+                insert: `x > 10\n    say 'True'\nFalse\n    say 'False'\nend`
+            },
+            {
+                scat: "flow",
+                title: "repeat Loops",
+                code: `repeat 5\n    say 'Hi'\nend\n\nrepeat a:i (i < 5) store + 1 into i\n    say i\nend`,
+                insert: `repeat a:i (i < 5) store + 1 into i\n    say i\nend`
+            },
+            {
+                scat: "funcs",
+                title: "make & back",
+                code: `make addTwo(a, b)\n    back a + b\nend\n\nsay addTwo(3, 4)`,
+                insert: `make fn(a, b)\n    back a + b\nend`
+            },
+            {
+                scat: "builtins",
+                title: "Math Built-ins",
+                code: `add(a, b)   sub(a, b)   mul(a, b)\ndiv(a, b)   mod(a, b)   pow(a, b)\nsqrt(x)     abs(x)      round(x)\nmin(a, b)   max(a, b)`,
+                insert: `pow(2, 3)`
+            },
+            {
+                scat: "builtins",
+                title: "String & Type Built-ins",
+                code: `len(s)\nupper(s)\nlower(s)\nstr(x)\nnum(x)`,
+                insert: `len(s)`
+            }
+        ];
+
+        // =================================================================
+        // 3. ERRORS
+        // =================================================================
+        class CompileError extends Error {
+            constructor(line, msg) {
+                super(msg);
                 this.line = line;
             }
         }
 
-        class SKRuntimeError extends Error {
-            constructor(message, line = null) {
-                super(message);
-                this.name = "SKRuntimeError";
+        class RuntimeError extends Error {
+            constructor(msg, line = null) {
+                super(msg);
                 this.line = line;
             }
         }
 
-        class SKStopSignal extends Error {
-            constructor() {
-                super("Execution stopped by user.");
-                this.name = "SKStopSignal";
-            }
-        }
+        class StopSignal extends Error {}
 
-        class ReturnSignal {
+        class BackSignal {
             constructor(value) {
                 this.value = value;
             }
         }
 
-        // =====================================================================
-        // SECTION C: TOKENIZER / LEXER (1:1 Port of C# SKLexer)
-        // =====================================================================
+        // =================================================================
+        // 4. LEXER (EXACT 1:1 PORT OF C# Lexer)
+        // =================================================================
         const TokenType = {
             Newline: "Newline", Indent: "Indent", Dedent: "Dedent", Eof: "Eof",
             Number: "Number", SingleString: "SingleString", DoubleString: "DoubleString", Ident: "Ident",
@@ -588,7 +643,7 @@ speak phrase`
             LParen: "LParen", RParen: "RParen", Comma: "Comma", Colon: "Colon"
         };
 
-        const KEYWORDS = {
+        const Keywords = {
             "head": TokenType.Head,
             "with": TokenType.With,
             "say": TokenType.Say,
@@ -612,21 +667,21 @@ speak phrase`
             "not": TokenType.Not
         };
 
-        class SKLexer {
+        class Lexer {
             constructor(src) {
-                this.src = src;
-                this.pos = 0;
-                this.line = 1;
+                this._src = src;
+                this._pos = 0;
+                this._line = 1;
             }
 
             peek(offset = 0) {
-                const idx = this.pos + offset;
-                return idx < this.src.length ? this.src[idx] : "\0";
+                const idx = this._pos + offset;
+                return idx < this._src.length ? this._src[idx] : "\0";
             }
 
             advance() {
-                const c = this.src[this.pos++];
-                if (c === "\n") this.line++;
+                const c = this._src[this._pos++];
+                if (c === "\n") this._line++;
                 return c;
             }
 
@@ -635,15 +690,15 @@ speak phrase`
                 const indentStack = [0];
                 let atLineStart = true;
 
-                while (this.pos < this.src.length) {
+                while (this._pos < this._src.length) {
                     if (atLineStart) {
                         let col = 0;
-                        while (this.pos < this.src.length && (this.peek() === " " || this.peek() === "\t")) {
+                        while (this._pos < this._src.length && (this.peek() === " " || this.peek() === "\t")) {
                             if (this.advance() === "\t") col = (Math.floor(col / 4) + 1) * 4;
                             else col++;
                         }
 
-                        if (this.pos >= this.src.length) break;
+                        if (this._pos >= this._src.length) break;
 
                         if (this.peek() === "\r") {
                             this.advance();
@@ -655,7 +710,7 @@ speak phrase`
                             continue;
                         }
                         if (this.peek() === "/" && this.peek(1) === "/") {
-                            while (this.pos < this.src.length && this.peek() !== "\n") this.advance();
+                            while (this._pos < this._src.length && this.peek() !== "\n") this.advance();
                             if (this.peek() === "\n") this.advance();
                             continue;
                         }
@@ -663,14 +718,14 @@ speak phrase`
                         const currentIndent = indentStack[indentStack.length - 1];
                         if (col > currentIndent) {
                             indentStack.push(col);
-                            tokens.push({ type: TokenType.Indent, text: "<INDENT>", line: this.line });
+                            tokens.push({ type: TokenType.Indent, text: "<INDENT>", line: this._line });
                         } else {
                             while (col < indentStack[indentStack.length - 1]) {
                                 indentStack.pop();
-                                tokens.push({ type: TokenType.Dedent, text: "<DEDENT>", line: this.line });
+                                tokens.push({ type: TokenType.Dedent, text: "<DEDENT>", line: this._line });
                             }
                             if (col !== indentStack[indentStack.length - 1]) {
-                                throw new SKCompileError(this.line, "Inconsistent indentation level.");
+                                throw new CompileError(this._line, "Inconsistent indentation level.");
                             }
                         }
 
@@ -685,7 +740,7 @@ speak phrase`
                     }
 
                     if (c === "\n") {
-                        const ln = this.line;
+                        const ln = this._line;
                         this.advance();
                         tokens.push({ type: TokenType.Newline, text: "\\n", line: ln });
                         atLineStart = true;
@@ -693,7 +748,7 @@ speak phrase`
                     }
 
                     if (c === "/" && this.peek(1) === "/") {
-                        while (this.pos < this.src.length && this.peek() !== "\n") this.advance();
+                        while (this._pos < this._src.length && this.peek() !== "\n") this.advance();
                         continue;
                     }
 
@@ -702,17 +757,17 @@ speak phrase`
                         continue;
                     }
 
-                    if (/[0-9]/.test(c)) {
+                    if (c >= "0" && c <= "9") {
                         tokens.push(this.readNumber());
                         continue;
                     }
 
-                    if (/[a-zA-Z_]/.test(c)) {
+                    if ((c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || c === "_") {
                         tokens.push(this.readIdent());
                         continue;
                     }
 
-                    const line = this.line;
+                    const line = this._line;
                     this.advance();
                     switch (c) {
                         case "+": tokens.push({ type: TokenType.Plus, text: "+", line }); break;
@@ -730,7 +785,7 @@ speak phrase`
                             break;
                         case "!":
                             if (this.peek() === "=") { this.advance(); tokens.push({ type: TokenType.Neq, text: "!=", line }); }
-                            else throw new SKCompileError(line, "Unexpected '!' (use 'not' for negation).");
+                            else throw new CompileError(line, "Unexpected '!' (use 'not' for negation).");
                             break;
                         case "<":
                             if (this.peek() === "=") { this.advance(); tokens.push({ type: TokenType.Le, text: "<=", line }); }
@@ -741,33 +796,33 @@ speak phrase`
                             else tokens.push({ type: TokenType.Gt, text: ">", line });
                             break;
                         default:
-                            throw new SKCompileError(line, `Unexpected character '${c}'.`);
+                            throw new CompileError(line, `Unexpected character '${c}'.`);
                     }
                 }
 
                 if (tokens.length > 0 && tokens[tokens.length - 1].type !== TokenType.Newline && tokens[tokens.length - 1].type !== TokenType.Dedent) {
-                    tokens.push({ type: TokenType.Newline, text: "\\n", line: this.line });
+                    tokens.push({ type: TokenType.Newline, text: "\\n", line: this._line });
                 }
 
                 while (indentStack.length > 1) {
                     indentStack.pop();
-                    tokens.push({ type: TokenType.Dedent, text: "<DEDENT>", line: this.line });
+                    tokens.push({ type: TokenType.Dedent, text: "<DEDENT>", line: this._line });
                 }
 
-                tokens.push({ type: TokenType.Eof, text: "", line: this.line });
+                tokens.push({ type: TokenType.Eof, text: "", line: this._line });
                 return tokens;
             }
 
             readString(quoteChar) {
-                const startLine = this.line;
+                const startLine = this._line;
                 this.advance();
                 let sb = "";
 
-                while (this.pos < this.src.length && this.peek() !== quoteChar) {
+                while (this._pos < this._src.length && this.peek() !== quoteChar) {
                     const c = this.advance();
-                    if (c === "\n") throw new SKCompileError(startLine, "Unterminated string literal.");
+                    if (c === "\n") throw new CompileError(startLine, "Unterminated string literal.");
                     if (c === "\\") {
-                        if (this.pos >= this.src.length) throw new SKCompileError(startLine, "Unterminated escape sequence.");
+                        if (this._pos >= this._src.length) throw new CompileError(startLine, "Unterminated escape sequence.");
                         const esc = this.advance();
                         switch (esc) {
                             case "n": sb += "\n"; break;
@@ -782,18 +837,18 @@ speak phrase`
                     }
                 }
 
-                if (this.pos >= this.src.length) throw new SKCompileError(startLine, "Unterminated string literal.");
+                if (this._pos >= this._src.length) throw new CompileError(startLine, "Unterminated string literal.");
                 this.advance();
                 const type = (quoteChar === "'") ? TokenType.SingleString : TokenType.DoubleString;
                 return { type, text: sb, line: startLine };
             }
 
             readNumber() {
-                const startLine = this.line;
+                const startLine = this._line;
                 let sb = "";
                 let hasDot = false;
 
-                while (this.pos < this.src.length && (/[0-9]/.test(this.peek()) || (!hasDot && this.peek() === "."))) {
+                while (this._pos < this._src.length && ((this.peek() >= "0" && this.peek() <= "9") || (!hasDot && this.peek() === "."))) {
                     if (this.peek() === ".") hasDot = true;
                     sb += this.advance();
                 }
@@ -802,54 +857,58 @@ speak phrase`
             }
 
             readIdent() {
-                const startLine = this.line;
+                const startLine = this._line;
                 let sb = "";
-                while (this.pos < this.src.length && /[a-zA-Z0-9_]/.test(this.peek())) {
-                    sb += this.advance();
+                while (this._pos < this._src.length) {
+                    const ch = this.peek();
+                    if ((ch >= "a" && ch <= "z") || (ch >= "A" && ch <= "Z") || (ch >= "0" && ch <= "9") || ch === "_") {
+                        sb += this.advance();
+                    } else {
+                        break;
+                    }
                 }
 
-                const kw = Object.prototype.hasOwnProperty.call(KEYWORDS, sb) ? KEYWORDS[sb] : null;
-                if (kw) return { type: kw, text: sb, line: startLine };
+                if (Object.prototype.hasOwnProperty.call(Keywords, sb)) {
+                    return { type: Keywords[sb], text: sb, line: startLine };
+                }
                 return { type: TokenType.Ident, text: sb, line: startLine };
             }
         }
 
-        // =====================================================================
-        // SECTION D: PARSER & AST BUILDER (1:1 Grammar & Static Checks)
-        // =====================================================================
-        const BUILTIN_FUNCTIONS = {
+        // =================================================================
+        // 5. PARSER (EXACT 1:1 PORT OF C# Parser)
+        // =================================================================
+        const BuiltinFunctions = {
             add: 2, sub: 2, mul: 2, div: 2, mod: 2, pow: 2,
             sqrt: 1, abs: 1, round: 1, min: 2, max: 2,
             len: 1, upper: 1, lower: 1, str: 1, num: 1
         };
 
-        class SKParser {
+        class Parser {
             constructor(tokens) {
-                this.tokens = tokens;
-                this.pos = 0;
-                this.functions = new Map(); // name -> { params, body, line }
-                this.mainVars = new Set();
-                this.funcVars = null;
-                this.funcParams = null;
-                this.inFunction = false;
+                this._tokens = tokens;
+                this._pos = 0;
+                this._functions = new Map();
+                this._mainVars = new Set();
+                this._funcVars = null;
+                this._funcParams = null;
+                this._inFunction = false;
                 this.windowTitle = null;
                 this.iconPath = null;
             }
 
             peek(offset = 0) {
-                const idx = this.pos + offset;
-                return idx < this.tokens.length ? this.tokens[idx] : this.tokens[this.tokens.length - 1];
+                const idx = this._pos + offset;
+                return idx < this._tokens.length ? this._tokens[idx] : this._tokens[this._tokens.length - 1];
             }
 
             advance() {
                 const t = this.peek();
-                if (this.pos < this.tokens.length - 1) this.pos++;
+                if (this._pos < this._tokens.length - 1) this._pos++;
                 return t;
             }
 
-            check(type) {
-                return this.peek().type === type;
-            }
+            check(type) { return this.peek().type === type; }
 
             match(type) {
                 if (!this.check(type)) return false;
@@ -859,7 +918,7 @@ speak phrase`
 
             expect(type, msg) {
                 if (this.check(type)) return this.advance();
-                throw new SKCompileError(this.peek().line, msg);
+                throw new CompileError(this.peek().line, msg);
             }
 
             expectEndOfLine() {
@@ -867,7 +926,7 @@ speak phrase`
                     while (this.match(TokenType.Newline)) {}
                     return;
                 }
-                throw new SKCompileError(this.peek().line, `Unexpected '${this.peek().text}' at end of line.`);
+                throw new CompileError(this.peek().line, `Unexpected '${this.peek().text}' at end of line.`);
             }
 
             skipNewlines() {
@@ -875,29 +934,28 @@ speak phrase`
             }
 
             isDeclared(name) {
-                if (this.inFunction) {
-                    return this.funcParams.has(name) || this.funcVars.has(name);
+                if (this._inFunction) {
+                    return this._funcParams.has(name) || this._funcVars.has(name);
                 }
-                return this.mainVars.has(name);
+                return this._mainVars.has(name);
             }
 
             declare(name) {
-                if (this.inFunction) {
-                    if (!this.funcParams.has(name)) this.funcVars.add(name);
+                if (this._inFunction) {
+                    if (!this._funcParams.has(name)) this._funcVars.add(name);
                 } else {
-                    this.mainVars.add(name);
+                    this._mainVars.add(name);
                 }
             }
 
-            parseProgram() {
-                const mainStatements = [];
+            parse() {
+                const mainBody = [];
                 this.skipNewlines();
-
                 while (!this.check(TokenType.Eof)) {
                     if (this.check(TokenType.Make)) {
                         this.parseFunction();
                     } else {
-                        mainStatements.push(this.parseStatement());
+                        mainBody.push(this.parseStatement());
                     }
                     this.skipNewlines();
                 }
@@ -905,20 +963,18 @@ speak phrase`
                 return {
                     windowTitle: this.windowTitle,
                     iconPath: this.iconPath,
-                    functions: this.functions,
-                    mainStatements
+                    functions: this._functions,
+                    mainBody
                 };
             }
 
             parseFunction() {
                 const makeTok = this.expect(TokenType.Make, "Expected 'make'.");
-                if (this.inFunction) {
-                    throw new SKCompileError(makeTok.line, "Nested functions are not supported.");
-                }
+                if (this._inFunction) throw new CompileError(makeTok.line, "Nested functions are not supported.");
 
                 const nameTok = this.expect(TokenType.Ident, "Expected function name after 'make'.");
-                if (this.functions.has(nameTok.text) || Object.prototype.hasOwnProperty.call(BUILTIN_FUNCTIONS, nameTok.text)) {
-                    throw new SKCompileError(nameTok.line, `Function '${nameTok.text}' is already defined.`);
+                if (this._functions.has(nameTok.text) || Object.prototype.hasOwnProperty.call(BuiltinFunctions, nameTok.text)) {
+                    throw new CompileError(nameTok.line, `Function '${nameTok.text}' is already defined.`);
                 }
 
                 this.expect(TokenType.LParen, "Expected '(' after function name.");
@@ -932,33 +988,32 @@ speak phrase`
                 this.expect(TokenType.RParen, "Expected ')' after parameters.");
                 this.expectEndOfLine();
 
-                // Register signature before parsing body to allow recursion
-                const fnMeta = { name: nameTok.text, params: paramNames, body: [], line: nameTok.line };
-                this.functions.set(nameTok.text, fnMeta);
+                const fnObj = { name: nameTok.text, params: paramNames, body: [] };
+                this._functions.set(nameTok.text, fnObj);
 
-                this.inFunction = true;
-                this.funcParams = new Set(paramNames);
-                this.funcVars = new Set();
+                this._inFunction = true;
+                this._funcParams = new Set(paramNames);
+                this._funcVars = new Set();
 
                 this.expect(TokenType.Indent, `Expected indented body for function '${nameTok.text}'.`);
-                fnMeta.body = this.parseIndentedBlock();
+                fnObj.body = this.parseIndentedBlock();
                 this.expect(TokenType.Dedent, `Expected dedent before 'end' in function '${nameTok.text}'.`);
                 this.expect(TokenType.End, `Expected 'end' to close function '${nameTok.text}'.`);
                 this.expectEndOfLine();
 
-                this.inFunction = false;
-                this.funcParams = null;
-                this.funcVars = null;
+                this._inFunction = false;
+                this._funcParams = null;
+                this._funcVars = null;
             }
 
             parseIndentedBlock() {
-                const stmts = [];
+                const list = [];
                 this.skipNewlines();
                 while (!this.check(TokenType.Eof) && !this.check(TokenType.Dedent)) {
-                    stmts.push(this.parseStatement());
+                    list.push(this.parseStatement());
                     this.skipNewlines();
                 }
-                return stmts;
+                return list;
             }
 
             parseConcatenatedArguments() {
@@ -974,11 +1029,11 @@ speak phrase`
                 // 0. head 'Title' [with 'icon.png']
                 if (this.check(TokenType.Head)) {
                     const headTok = this.advance();
-                    if (this.inFunction) {
-                        throw new SKCompileError(headTok.line, "'head' can only be used at the top level of the program.");
+                    if (this._inFunction) {
+                        throw new CompileError(headTok.line, "'head' can only be used at the top level of the program.");
                     }
                     if (!this.check(TokenType.SingleString) && !this.check(TokenType.DoubleString)) {
-                        throw new SKCompileError(this.peek().line, "Expected title string after 'head' (single or double quotes).");
+                        throw new CompileError(this.peek().line, "Expected title string after 'head' (single or double quotes).");
                     }
                     const titleTok = this.advance();
                     this.windowTitle = titleTok.text;
@@ -986,21 +1041,21 @@ speak phrase`
                     let icon = null;
                     if (this.match(TokenType.With)) {
                         if (!this.check(TokenType.SingleString) && !this.check(TokenType.DoubleString)) {
-                            throw new SKCompileError(this.peek().line, "Expected icon file path string after 'with' (single or double quotes).");
+                            throw new CompileError(this.peek().line, "Expected icon file path string after 'with' (single or double quotes).");
                         }
                         const iconTok = this.advance();
                         this.iconPath = iconTok.text;
                         icon = iconTok.text;
                     }
+
                     this.expectEndOfLine();
-                    return { type: "Head", title: titleTok.text, icon, line: headTok.line };
+                    return { kind: "Head", title: titleTok.text, icon, line: headTok.line };
                 }
 
                 // 1. say
                 if (this.check(TokenType.Say)) {
                     const tok = this.advance();
-                    const parts = this.parseConcatenatedArguments();
-                    return { type: "Say", parts, line: tok.line };
+                    return { kind: "Say", parts: this.parseConcatenatedArguments(), line: tok.line };
                 }
 
                 // 2. line
@@ -1008,19 +1063,18 @@ speak phrase`
                     const tok = this.advance();
                     if (this.check(TokenType.Newline) || this.check(TokenType.Eof) || this.check(TokenType.Dedent)) {
                         this.expectEndOfLine();
-                        return { type: "Line", countExpr: null, line: tok.line };
+                        return { kind: "Line", countExpr: null, line: tok.line };
                     } else {
                         const countExpr = this.parseExpression();
                         this.expectEndOfLine();
-                        return { type: "Line", countExpr, line: tok.line };
+                        return { kind: "Line", countExpr, line: tok.line };
                     }
                 }
 
                 // 3. speak
                 if (this.check(TokenType.Speak)) {
                     const tok = this.advance();
-                    const parts = this.parseConcatenatedArguments();
-                    return { type: "Speak", parts, line: tok.line };
+                    return { kind: "Speak", parts: this.parseConcatenatedArguments(), line: tok.line };
                 }
 
                 // 4. standalone run
@@ -1028,7 +1082,7 @@ speak phrase`
                     const tok = this.advance();
                     const cmdExpr = this.parseExpression();
                     this.expectEndOfLine();
-                    return { type: "Run", cmdExpr, line: tok.line };
+                    return { kind: "Run", cmdExpr, line: tok.line };
                 }
 
                 // 5. store
@@ -1043,35 +1097,35 @@ speak phrase`
                     return this.parseRepeatStatement(tok.line);
                 }
 
-                // 7. back / return
+                // 7. back
                 if (this.check(TokenType.Back)) {
                     const backTok = this.advance();
-                    if (!this.inFunction) {
-                        throw new SKCompileError(backTok.line, "'back' can only be used inside a 'make' function.");
+                    if (!this._inFunction) {
+                        throw new CompileError(backTok.line, "'back' can only be used inside a 'make' function.");
                     }
                     if (this.check(TokenType.Newline) || this.check(TokenType.Eof) || this.check(TokenType.Dedent)) {
                         this.expectEndOfLine();
-                        return { type: "Back", expr: null, line: backTok.line };
+                        return { kind: "Back", expr: null, line: backTok.line };
                     } else {
                         const expr = this.parseExpression();
                         this.expectEndOfLine();
-                        return { type: "Back", expr, line: backTok.line };
+                        return { kind: "Back", expr, line: backTok.line };
                     }
                 }
 
                 // 8. Standalone function call
                 if (this.check(TokenType.Ident) && this.peek(1).type === TokenType.LParen) {
-                    const savedPos = this.pos;
+                    const savedPos = this._pos;
                     const fnId = this.advance();
-                    const callNode = this.parseCall(fnId);
+                    const callExpr = this.parseCall(fnId);
                     if (this.check(TokenType.Newline) || this.check(TokenType.Eof) || this.check(TokenType.Dedent)) {
                         this.expectEndOfLine();
-                        return { type: "ExprStmt", expr: callNode, line: fnId.line };
+                        return { kind: "CallStmt", expr: callExpr, line: fnId.line };
                     }
-                    this.pos = savedPos;
+                    this._pos = savedPos;
                 }
 
-                // 9. Conditional branch: <expr> followed by indented block
+                // 9. Conditional branch
                 const condLine = this.peek().line;
                 const cond = this.parseExpression();
                 this.expectEndOfLine();
@@ -1080,7 +1134,7 @@ speak phrase`
                 const branches = [];
                 const trueBody = this.parseIndentedBlock();
                 this.expect(TokenType.Dedent, "Expected end of indented conditional block.");
-                branches.push({ cond, body: trueBody, line: condLine });
+                branches.push({ cond, body: trueBody });
 
                 let elseBody = null;
                 while (this.check(TokenType.False)) {
@@ -1097,16 +1151,15 @@ speak phrase`
                         this.expect(TokenType.Indent, `Expected indented block after 'False' condition on line ${falseTok.line}.`);
                         const body = this.parseIndentedBlock();
                         this.expect(TokenType.Dedent, "Expected end of indented 'False' block.");
-                        branches.push({ cond: elseIfCond, body, line: falseTok.line });
+                        branches.push({ cond: elseIfCond, body });
                     }
                 }
 
                 if (this.match(TokenType.End)) this.expectEndOfLine();
-                return { type: "If", branches, elseBody, line: condLine };
+                return { kind: "If", branches, elseBody, line: condLine };
             }
 
             parseStoreStatement(expectNewline, line) {
-                // Compound assignment: store +|-|*|/|% expr into var
                 if (
                     this.check(TokenType.Plus) ||
                     this.check(TokenType.Minus) ||
@@ -1121,46 +1174,43 @@ speak phrase`
 
                     if (op.type === TokenType.Minus && !this.isDeclared(target.text)) {
                         this.declare(target.text);
-                        return { type: "StoreNegInit", target: target.text, expr: rhs, line };
+                        return { kind: "StoreNegInit", target: target.text, expr: rhs, line };
                     }
 
                     if (!this.isDeclared(target.text)) {
-                        throw new SKCompileError(target.line, `Variable '${target.text}' must be initialized before using 'store ${op.text}'.`);
+                        throw new CompileError(target.line, `Variable '${target.text}' must be initialized before using 'store ${op.text}'.`);
                     }
 
-                    return { type: "StoreCompound", op: op.type, target: target.text, expr: rhs, line };
+                    return { kind: "StoreCompound", op: op.type, target: target.text, expr: rhs, line };
                 }
 
-                // Input prompt: store 'Prompt' into var
                 if (this.check(TokenType.SingleString) && (this.peek(1).type === TokenType.Into || this.peek(1).type === TokenType.In)) {
                     const promptTok = this.advance();
                     const target = this.expectStoreTarget();
                     if (expectNewline) this.expectEndOfLine();
 
                     this.declare(target.text);
-                    return { type: "StoreInput", prompt: promptTok.text, target: target.text, line };
+                    return { kind: "StoreInput", prompt: promptTok.text, target: target.text, line };
                 }
 
-                // Standard assignment: store expr into var
                 const expr = this.parseExpression();
                 const varTok = this.expectStoreTarget();
                 if (expectNewline) this.expectEndOfLine();
 
                 this.declare(varTok.text);
-                return { type: "StoreAssign", target: varTok.text, expr, line };
+                return { kind: "StoreAssign", target: varTok.text, expr, line };
             }
 
             expectStoreTarget() {
                 if (!this.match(TokenType.Into) && !this.match(TokenType.In)) {
-                    throw new SKCompileError(this.peek().line, "Expected 'into' or 'in' in 'store' statement.");
+                    throw new CompileError(this.peek().line, "Expected 'into' or 'in' in 'store' statement.");
                 }
                 return this.expect(TokenType.Ident, "Expected variable name after 'into'/'in'.");
             }
 
             parseRepeatStatement(line) {
-                // Conditional stepped repeat: repeat a:loopVar (cond) [store ...]
                 if (this.check(TokenType.Ident) && this.peek(1).type === TokenType.Colon) {
-                    this.advance(); // marker e.g. 'a'
+                    this.advance();
                     this.expect(TokenType.Colon, "Expected ':' in repeat header.");
                     const loopVar = this.expect(TokenType.Ident, "Expected loop variable name after ':'.");
 
@@ -1183,7 +1233,7 @@ speak phrase`
                         if (this.match(TokenType.Store)) {
                             stepStmt = this.parseStoreStatement(false, this.peek().line);
                         } else {
-                            throw new SKCompileError(this.peek().line, "Expected 'store' step expression after repeat condition.");
+                            throw new CompileError(this.peek().line, "Expected 'store' step expression after repeat condition.");
                         }
                     }
                     this.expectEndOfLine();
@@ -1193,18 +1243,9 @@ speak phrase`
                     this.expect(TokenType.Dedent, "Expected end of indented 'repeat' block.");
                     if (this.match(TokenType.End)) this.expectEndOfLine();
 
-                    return {
-                        type: "RepeatWhile",
-                        loopVar: loopVar.text,
-                        autoInit,
-                        cond,
-                        stepStmt,
-                        body,
-                        line
-                    };
+                    return { kind: "RepeatWhile", loopVar: loopVar.text, autoInit, cond, stepStmt, body, line };
                 }
 
-                // Fixed count repeat: repeat <countExpr>
                 const countExpr = this.parseExpression();
                 this.expectEndOfLine();
                 this.expect(TokenType.Indent, "Expected indented body after 'repeat'.");
@@ -1212,7 +1253,7 @@ speak phrase`
                 this.expect(TokenType.Dedent, "Expected end of indented 'repeat' block.");
                 if (this.match(TokenType.End)) this.expectEndOfLine();
 
-                return { type: "RepeatCount", countExpr, body, line };
+                return { kind: "RepeatCount", countExpr, body, line };
             }
 
             parseCall(fnIdent) {
@@ -1225,23 +1266,23 @@ speak phrase`
                 }
                 this.expect(TokenType.RParen, "Expected ')' after arguments.");
 
-                if (Object.prototype.hasOwnProperty.call(BUILTIN_FUNCTIONS, fnIdent.text)) {
-                    const expected = BUILTIN_FUNCTIONS[fnIdent.text];
+                if (Object.prototype.hasOwnProperty.call(BuiltinFunctions, fnIdent.text)) {
+                    const expected = BuiltinFunctions[fnIdent.text];
                     if (args.length !== expected) {
-                        throw new SKCompileError(fnIdent.line, `Built-in '${fnIdent.text}' expects ${expected} argument(s), got ${args.length}.`);
+                        throw new CompileError(fnIdent.line, `Built-in '${fnIdent.text}' expects ${expected} argument(s), got ${args.length}.`);
                     }
-                    return { type: "BuiltinCall", name: fnIdent.text, args, line: fnIdent.line };
+                    return { kind: "Builtin", name: fnIdent.text, args, line: fnIdent.line };
                 }
 
-                const fnMeta = this.functions.get(fnIdent.text);
-                if (!fnMeta) {
-                    throw new SKCompileError(fnIdent.line, `Undefined function '${fnIdent.text}'.`);
+                const fnObj = this._functions.get(fnIdent.text);
+                if (!fnObj) {
+                    throw new CompileError(fnIdent.line, `Undefined function '${fnIdent.text}'.`);
                 }
-                if (args.length !== fnMeta.params.length) {
-                    throw new SKCompileError(fnIdent.line, `Function '${fnIdent.text}' expects ${fnMeta.params.length} argument(s), got ${args.length}.`);
+                if (args.length !== fnObj.params.length) {
+                    throw new CompileError(fnIdent.line, `Function '${fnIdent.text}' expects ${fnObj.params.length} argument(s), got ${args.length}.`);
                 }
 
-                return { type: "UserCall", name: fnIdent.text, args, line: fnIdent.line };
+                return { kind: "Call", name: fnIdent.text, args, line: fnIdent.line };
             }
 
             parseExpression() { return this.parseOr(); }
@@ -1249,8 +1290,7 @@ speak phrase`
             parseOr() {
                 let left = this.parseAnd();
                 while (this.match(TokenType.Or)) {
-                    const right = this.parseAnd();
-                    left = { type: "Logical", op: "or", left, right };
+                    left = { kind: "Or", left, right: this.parseAnd() };
                 }
                 return left;
             }
@@ -1258,8 +1298,7 @@ speak phrase`
             parseAnd() {
                 let left = this.parseEquality();
                 while (this.match(TokenType.And)) {
-                    const right = this.parseEquality();
-                    left = { type: "Logical", op: "and", left, right };
+                    left = { kind: "And", left, right: this.parseEquality() };
                 }
                 return left;
             }
@@ -1268,23 +1307,16 @@ speak phrase`
                 let left = this.parseComparison();
                 while (this.check(TokenType.EqEq) || this.check(TokenType.Neq)) {
                     const op = this.advance();
-                    const right = this.parseComparison();
-                    left = { type: "Binary", op: op.type, left, right, line: op.line };
+                    left = { kind: "Binary", op: op.type, left, right: this.parseComparison(), line: op.line };
                 }
                 return left;
             }
 
             parseComparison() {
                 let left = this.parseTerm();
-                while (
-                    this.check(TokenType.Lt) ||
-                    this.check(TokenType.Le) ||
-                    this.check(TokenType.Gt) ||
-                    this.check(TokenType.Ge)
-                ) {
+                while (this.check(TokenType.Lt) || this.check(TokenType.Le) || this.check(TokenType.Gt) || this.check(TokenType.Ge)) {
                     const op = this.advance();
-                    const right = this.parseTerm();
-                    left = { type: "Binary", op: op.type, left, right, line: op.line };
+                    left = { kind: "Binary", op: op.type, left, right: this.parseTerm(), line: op.line };
                 }
                 return left;
             }
@@ -1293,8 +1325,7 @@ speak phrase`
                 let left = this.parseFactor();
                 while (this.check(TokenType.Plus) || this.check(TokenType.Minus)) {
                     const op = this.advance();
-                    const right = this.parseFactor();
-                    left = { type: "Binary", op: op.type, left, right, line: op.line };
+                    left = { kind: "Binary", op: op.type, left, right: this.parseFactor(), line: op.line };
                 }
                 return left;
             }
@@ -1303,8 +1334,7 @@ speak phrase`
                 let left = this.parseUnary();
                 while (this.check(TokenType.Star) || this.check(TokenType.Slash) || this.check(TokenType.Percent)) {
                     const op = this.advance();
-                    const right = this.parseUnary();
-                    left = { type: "Binary", op: op.type, left, right, line: op.line };
+                    left = { kind: "Binary", op: op.type, left, right: this.parseUnary(), line: op.line };
                 }
                 return left;
             }
@@ -1312,15 +1342,15 @@ speak phrase`
             parseUnary() {
                 if (this.check(TokenType.Minus)) {
                     const op = this.advance();
-                    return { type: "Unary", op: "neg", expr: this.parseUnary(), line: op.line };
+                    return { kind: "Neg", expr: this.parseUnary(), line: op.line };
                 }
                 if (this.check(TokenType.Not)) {
                     const op = this.advance();
-                    return { type: "Unary", op: "not", expr: this.parseUnary(), line: op.line };
+                    return { kind: "Not", expr: this.parseUnary(), line: op.line };
                 }
                 if (this.check(TokenType.Run)) {
                     const op = this.advance();
-                    return { type: "Unary", op: "runCapture", expr: this.parseUnary(), line: op.line };
+                    return { kind: "RunCapture", expr: this.parseUnary(), line: op.line };
                 }
                 return this.parsePrimary();
             }
@@ -1328,14 +1358,14 @@ speak phrase`
             parsePrimary() {
                 if (this.check(TokenType.Number)) {
                     const t = this.advance();
-                    return { type: "Literal", value: parseFloat(t.text), line: t.line };
+                    return { kind: "Lit", val: parseFloat(t.text), line: t.line };
                 }
                 if (this.check(TokenType.SingleString) || this.check(TokenType.DoubleString)) {
                     const t = this.advance();
-                    return { type: "Literal", value: t.text, line: t.line };
+                    return { kind: "Lit", val: t.text, line: t.line };
                 }
-                if (this.match(TokenType.True)) return { type: "Literal", value: true };
-                if (this.match(TokenType.False)) return { type: "Literal", value: false };
+                if (this.match(TokenType.True)) return { kind: "Lit", val: true };
+                if (this.match(TokenType.False)) return { kind: "Lit", val: false };
 
                 if (this.match(TokenType.LParen)) {
                     const expr = this.parseExpression();
@@ -1345,29 +1375,27 @@ speak phrase`
 
                 if (this.check(TokenType.Ident)) {
                     const id = this.advance();
-                    if (this.check(TokenType.LParen)) {
-                        return this.parseCall(id);
-                    }
+                    if (this.check(TokenType.LParen)) return this.parseCall(id);
                     if (!this.isDeclared(id.text)) {
-                        throw new SKCompileError(id.line, `Undefined variable '${id.text}'.`);
+                        throw new CompileError(id.line, `Undefined variable '${id.text}'.`);
                     }
-                    return { type: "Var", name: id.text, line: id.line };
+                    return { kind: "Var", name: id.text, line: id.line };
                 }
 
                 const bad = this.peek();
-                throw new SKCompileError(bad.line, `Unexpected token '${bad.text}'.`);
+                throw new CompileError(bad.line, `Unexpected token '${bad.text}'.`);
             }
         }
 
-        // =====================================================================
-        // SECTION E: WEB RUNTIME & ASYNC INTERPRETER (SkRt Web Equivalent)
-        // =====================================================================
-        class SKWebRuntime {
+        // =================================================================
+        // 6. RUNTIME (EXACT 1:1 PORT OF SkRt)
+        // =================================================================
+        class SkRuntime {
             constructor(hooks) {
                 this.hooks = hooks;
                 this.stopped = false;
-                this.loopTicks = 0;
-                this.ttsEnabled = true;
+                this.ticks = 0;
+                this.voiceEnabled = true;
             }
 
             stop() {
@@ -1378,47 +1406,41 @@ speak phrase`
             }
 
             checkStop() {
-                if (this.stopped) throw new SKStopSignal();
+                if (this.stopped) throw new StopSignal();
             }
 
-            async yieldCheck() {
+            async tick() {
                 this.checkStop();
-                if (++this.loopTicks % 1500 === 0) {
+                if (++this.ticks % 1500 === 0) {
                     await new Promise(r => setTimeout(r, 0));
                     this.checkStop();
                 }
             }
 
-            // Faithful port of SkRt.Format
             format(v) {
                 if (v === null || v === undefined) return "null";
                 if (typeof v === "boolean") return v ? "true" : "false";
                 if (typeof v === "number") {
                     if (!Number.isFinite(v)) return String(v);
-                    // Matches C# ToString("0.###############", CultureInfo.InvariantCulture)
                     return parseFloat(v.toPrecision(15)).toString();
                 }
                 return String(v);
             }
 
-            // Faithful port of SkRt.ToNum
             toNum(v, line = null) {
                 if (typeof v === "number") return v;
                 if (typeof v === "boolean") return v ? 1.0 : 0.0;
                 if (typeof v === "string") {
-                    const trimmed = v.trim();
-                    if (trimmed.length > 0 && !Number.isNaN(Number(trimmed))) {
-                        return Number(trimmed);
-                    }
+                    const s = v.trim();
+                    if (s.length > 0 && !Number.isNaN(Number(s))) return Number(s);
                 }
-                throw new SKRuntimeError(`Runtime Error: Cannot convert '${this.format(v)}' to a number.`, line);
+                throw new RuntimeError(`Runtime Error: Cannot convert '${this.format(v)}' to a number.`, line);
             }
 
             toInt(v, line = null) {
                 return Math.round(this.toNum(v, line));
             }
 
-            // Faithful port of SkRt.IsTrue
             isTrue(v) {
                 if (v === null || v === undefined) return false;
                 if (typeof v === "boolean") return v;
@@ -1428,9 +1450,7 @@ speak phrase`
             }
 
             add(a, b, line = null) {
-                if (typeof a === "string" || typeof b === "string") {
-                    return this.format(a) + this.format(b);
-                }
+                if (typeof a === "string" || typeof b === "string") return this.format(a) + this.format(b);
                 return this.toNum(a, line) + this.toNum(b, line);
             }
 
@@ -1439,92 +1459,70 @@ speak phrase`
 
             div(a, b, line = null) {
                 const d = this.toNum(b, line);
-                if (Math.abs(d) < 1e-15) {
-                    throw new SKRuntimeError("Runtime Error: Division by zero.", line);
-                }
+                if (Math.abs(d) < 1e-15) throw new RuntimeError("Runtime Error: Division by zero.", line);
                 return this.toNum(a, line) / d;
             }
 
             mod(a, b, line = null) {
                 const d = this.toNum(b, line);
-                if (Math.abs(d) < 1e-15) {
-                    throw new SKRuntimeError("Runtime Error: Division by zero.", line);
-                }
+                if (Math.abs(d) < 1e-15) throw new RuntimeError("Runtime Error: Division by zero.", line);
                 return this.toNum(a, line) % d;
             }
 
             eq(a, b) {
-                if (typeof a === "number" && typeof b === "number") {
-                    return Math.abs(a - b) < 1e-9;
-                }
+                if (typeof a === "number" && typeof b === "number") return Math.abs(a - b) < 1e-9;
                 return this.format(a) === this.format(b);
             }
 
-            // Text-to-Speech via Web Speech API
             async speak(text) {
                 if (!text) return;
-                this.hooks.onSpeakState(true);
+                this.hooks.onSpeak(true);
                 try {
-                    if (this.ttsEnabled && "speechSynthesis" in window) {
-                        await new Promise((resolve) => {
+                    if (this.voiceEnabled && "speechSynthesis" in window) {
+                        await new Promise(resolve => {
                             try {
                                 window.speechSynthesis.cancel();
-                                const utter = new SpeechSynthesisUtterance(text);
-                                utter.rate = 1.0;
-                                utter.pitch = 1.0;
-                                utter.onend = () => resolve();
-                                utter.onerror = () => resolve();
-                                // Safety timeout so headless browsers never hang
-                                setTimeout(resolve, Math.min(8000, Math.max(1200, text.length * 85)));
-                                window.speechSynthesis.speak(utter);
+                                const u = new SpeechSynthesisUtterance(text);
+                                u.onend = () => resolve();
+                                u.onerror = () => resolve();
+                                setTimeout(resolve, Math.min(7000, Math.max(1000, text.length * 80)));
+                                window.speechSynthesis.speak(u);
                             } catch {
                                 resolve();
                             }
                         });
                     }
                 } finally {
-                    this.hooks.onSpeakState(false);
+                    this.hooks.onSpeak(false);
                 }
             }
 
-            // Web-safe Shell Command Simulator for `run`
-            executeShellCommand(cmdRaw) {
-                const cmd = this.format(cmdRaw).trim();
+            runCmd(cmdObj) {
+                const cmd = this.format(cmdObj).trim();
                 if (!cmd) return "";
-
                 const parts = cmd.split(/\s+/);
-                const verb = parts[0].toLowerCase();
+                const head = parts[0].toLowerCase();
                 const rest = cmd.slice(parts[0].length).trim();
 
-                switch (verb) {
-                    case "echo":
-                        return rest.replace(/^["']|["']$/g, "");
-                    case "date":
-                        return new Date().toLocaleDateString(undefined, { weekday: "short", year: "numeric", month: "short", day: "numeric" });
-                    case "time":
-                        return new Date().toLocaleTimeString();
-                    case "whoami":
-                        return "skweblang\\web_user";
-                    case "ver":
-                    case "version":
-                        return "SK Web Lang Runtime [Version 2.2.0-Web]";
-                    case "hostname":
-                        return window.location.hostname || "sk-web-sandbox";
+                switch (head) {
+                    case "echo": return rest.replace(/^["']|["']$/g, "");
+                    case "date": return new Date().toLocaleDateString(undefined, { weekday: "short", year: "numeric", month: "short", day: "numeric" });
+                    case "time": return new Date().toLocaleTimeString();
+                    case "whoami": return "skweblang\\user";
+                    case "ver": return "SKLang Compiler v2.2 (Web)";
                     case "cls":
                     case "clear":
                         this.hooks.onClear();
                         return "";
                     case "dir":
                     case "ls":
-                        return ` Directory of C:\\SKWebLang\n\n11/27/2026  10:23 PM    <DIR>          .\n11/27/2026  10:23 PM             1,024 ${this.hooks.getFileName()}\n11/27/2026  10:23 PM             4,096 favicon.png`;
-                    case "help":
-                        return "Available SK Web Shell commands: echo, date, time, whoami, ver, hostname, dir, cls, help";
+                        return ` Directory of C:\\SKWebLang\n\n  ${this.hooks.getFileName()}\n  favicon.png`;
                     default:
-                        return `[SK Web Shell] Executed: ${cmd}`;
+                        return `[run] ${cmd}`;
                 }
             }
 
-            callBuiltin(name, args, line) {
+            builtin(name, args, line) {
                 switch (name) {
                     case "add":   return this.add(args[0], args[1], line);
                     case "sub":   return this.sub(args[0], args[1], line);
@@ -1542,230 +1540,177 @@ speak phrase`
                     case "lower": return this.format(args[0]).toLowerCase();
                     case "str":   return this.format(args[0]);
                     case "num":   return this.toNum(args[0], line);
-                    default:
-                        throw new SKRuntimeError(`Unknown built-in function '${name}'.`, line);
                 }
+                return null;
             }
 
-            async runProgram(ast) {
+            async execute(ast) {
                 this.ast = ast;
-                const mainEnv = new Map();
-                await this.execBlock(ast.mainStatements, mainEnv, 0);
+                await this.execBlock(ast.mainBody, new Map(), 0);
             }
 
-            async execBlock(statements, env, depth) {
-                for (const stmt of statements) {
+            async execBlock(stmts, env, depth) {
+                for (const s of stmts) {
                     this.checkStop();
-                    await this.execStmt(stmt, env, depth);
+                    await this.execStmt(s, env, depth);
                 }
             }
 
-            async execStmt(stmt, env, depth) {
+            async execStmt(s, env, depth) {
                 this.checkStop();
-
-                switch (stmt.type) {
+                switch (s.kind) {
                     case "Head":
-                        this.hooks.onHead(stmt.title, stmt.icon);
+                        this.hooks.onHead(s.title, s.icon);
                         break;
 
                     case "Say": {
                         let out = "";
-                        for (const p of stmt.parts) {
-                            const val = await this.evalExpr(p, env, depth);
-                            out += this.format(val);
-                        }
+                        for (const p of s.parts) out += this.format(await this.evalExpr(p, env, depth));
                         this.hooks.onSay(out);
                         break;
                     }
 
                     case "Line": {
-                        let count = 1;
-                        if (stmt.countExpr) {
-                            count = this.toInt(await this.evalExpr(stmt.countExpr, env, depth), stmt.line);
-                        }
-                        if (count < 1) count = 1;
-                        for (let i = 0; i < count; i++) {
-                            this.hooks.onSay("");
-                        }
+                        let n = s.countExpr ? this.toInt(await this.evalExpr(s.countExpr, env, depth), s.line) : 1;
+                        if (n < 1) n = 1;
+                        for (let i = 0; i < n; i++) this.hooks.onSay("");
                         break;
                     }
 
                     case "Speak": {
-                        let text = "";
-                        for (const p of stmt.parts) {
-                            const val = await this.evalExpr(p, env, depth);
-                            text += this.format(val);
-                        }
-                        await this.speak(text);
+                        let out = "";
+                        for (const p of s.parts) out += this.format(await this.evalExpr(p, env, depth));
+                        await this.speak(out);
                         break;
                     }
 
                     case "Run": {
-                        const cmdVal = await this.evalExpr(stmt.cmdExpr, env, depth);
-                        const output = this.executeShellCommand(cmdVal);
-                        if (output) this.hooks.onShellOutput(output);
+                        const out = this.runCmd(await this.evalExpr(s.cmdExpr, env, depth));
+                        if (out) this.hooks.onRunOut(out);
                         break;
                     }
 
-                    case "StoreAssign": {
-                        const val = await this.evalExpr(stmt.expr, env, depth);
-                        env.set(stmt.target, val);
+                    case "StoreAssign":
+                        env.set(s.target, await this.evalExpr(s.expr, env, depth));
                         break;
-                    }
 
-                    case "StoreNegInit": {
-                        const val = await this.evalExpr(stmt.expr, env, depth);
-                        env.set(stmt.target, -this.toNum(val, stmt.line));
+                    case "StoreNegInit":
+                        env.set(s.target, -this.toNum(await this.evalExpr(s.expr, env, depth), s.line));
                         break;
-                    }
 
                     case "StoreCompound": {
-                        const rhs = await this.evalExpr(stmt.expr, env, depth);
-                        const cur = env.has(stmt.target) ? env.get(stmt.target) : null;
-                        let nextVal;
-                        switch (stmt.op) {
-                            case TokenType.Plus:    nextVal = this.add(cur, rhs, stmt.line); break;
-                            case TokenType.Minus:   nextVal = this.sub(cur, rhs, stmt.line); break;
-                            case TokenType.Star:    nextVal = this.mul(cur, rhs, stmt.line); break;
-                            case TokenType.Slash:   nextVal = this.div(cur, rhs, stmt.line); break;
-                            case TokenType.Percent: nextVal = this.mod(cur, rhs, stmt.line); break;
-                        }
-                        env.set(stmt.target, nextVal);
+                        const rhs = await this.evalExpr(s.expr, env, depth);
+                        const cur = env.has(s.target) ? env.get(s.target) : null;
+                        let next;
+                        if (s.op === TokenType.Plus) next = this.add(cur, rhs, s.line);
+                        else if (s.op === TokenType.Minus) next = this.sub(cur, rhs, s.line);
+                        else if (s.op === TokenType.Star) next = this.mul(cur, rhs, s.line);
+                        else if (s.op === TokenType.Slash) next = this.div(cur, rhs, s.line);
+                        else if (s.op === TokenType.Percent) next = this.mod(cur, rhs, s.line);
+                        env.set(s.target, next);
                         break;
                     }
 
                     case "StoreInput": {
-                        const raw = await this.hooks.onInput(stmt.prompt);
+                        const raw = await this.hooks.onInput(s.prompt);
                         this.checkStop();
                         const trimmed = raw.trim();
-                        if (trimmed.length > 0 && !Number.isNaN(Number(trimmed))) {
-                            env.set(stmt.target, Number(trimmed));
-                        } else {
-                            env.set(stmt.target, raw);
-                        }
+                        if (trimmed.length > 0 && !Number.isNaN(Number(trimmed))) env.set(s.target, Number(trimmed));
+                        else env.set(s.target, raw);
                         break;
                     }
 
                     case "RepeatCount": {
-                        const limit = this.toInt(await this.evalExpr(stmt.countExpr, env, depth), stmt.line);
-                        for (let i = 0; i < limit; i++) {
-                            await this.yieldCheck();
-                            await this.execBlock(stmt.body, env, depth);
+                        const lim = this.toInt(await this.evalExpr(s.countExpr, env, depth), s.line);
+                        for (let i = 0; i < lim; i++) {
+                            await this.tick();
+                            await this.execBlock(s.body, env, depth);
                         }
                         break;
                     }
 
                     case "RepeatWhile": {
-                        if (stmt.autoInit && !env.has(stmt.loopVar)) {
-                            env.set(stmt.loopVar, 0);
-                        }
-                        while (this.isTrue(await this.evalExpr(stmt.cond, env, depth))) {
-                            await this.yieldCheck();
-                            await this.execBlock(stmt.body, env, depth);
-                            if (stmt.stepStmt) {
-                                await this.execStmt(stmt.stepStmt, env, depth);
-                            }
+                        if (s.autoInit && !env.has(s.loopVar)) env.set(s.loopVar, 0);
+                        while (this.isTrue(await this.evalExpr(s.cond, env, depth))) {
+                            await this.tick();
+                            await this.execBlock(s.body, env, depth);
+                            if (s.stepStmt) await this.execStmt(s.stepStmt, env, depth);
                         }
                         break;
                     }
 
                     case "If": {
-                        let matched = false;
-                        for (const br of stmt.branches) {
+                        for (const br of s.branches) {
                             if (this.isTrue(await this.evalExpr(br.cond, env, depth))) {
                                 await this.execBlock(br.body, env, depth);
-                                matched = true;
-                                break;
+                                return;
                             }
                         }
-                        if (!matched && stmt.elseBody) {
-                            await this.execBlock(stmt.elseBody, env, depth);
-                        }
+                        if (s.elseBody) await this.execBlock(s.elseBody, env, depth);
                         break;
                     }
 
                     case "Back": {
-                        const val = stmt.expr ? await this.evalExpr(stmt.expr, env, depth) : null;
-                        throw new ReturnSignal(val);
+                        const val = s.expr ? await this.evalExpr(s.expr, env, depth) : null;
+                        throw new BackSignal(val);
                     }
 
-                    case "ExprStmt": {
-                        await this.evalExpr(stmt.expr, env, depth);
+                    case "CallStmt":
+                        await this.evalExpr(s.expr, env, depth);
                         break;
-                    }
                 }
             }
 
-            async evalExpr(node, env, depth) {
+            async evalExpr(n, env, depth) {
                 this.checkStop();
-
-                switch (node.type) {
-                    case "Literal":
-                        return node.value;
-
-                    case "Var":
-                        return env.has(node.name) ? env.get(node.name) : null;
-
-                    case "Unary": {
-                        const val = await this.evalExpr(node.expr, env, depth);
-                        if (node.op === "neg") return -this.toNum(val, node.line);
-                        if (node.op === "not") return !this.isTrue(val);
-                        if (node.op === "runCapture") return this.executeShellCommand(val);
-                        return val;
+                switch (n.kind) {
+                    case "Lit": return n.val;
+                    case "Var": return env.has(n.name) ? env.get(n.name) : null;
+                    case "Neg": return -this.toNum(await this.evalExpr(n.expr, env, depth), n.line);
+                    case "Not": return !this.isTrue(await this.evalExpr(n.expr, env, depth));
+                    case "RunCapture": return this.runCmd(await this.evalExpr(n.expr, env, depth));
+                    case "Or": {
+                        const l = await this.evalExpr(n.left, env, depth);
+                        return this.isTrue(l) || this.isTrue(await this.evalExpr(n.right, env, depth));
                     }
-
-                    case "Logical": {
-                        const left = await this.evalExpr(node.left, env, depth);
-                        if (node.op === "or") {
-                            return this.isTrue(left) || this.isTrue(await this.evalExpr(node.right, env, depth));
-                        } else {
-                            return this.isTrue(left) && this.isTrue(await this.evalExpr(node.right, env, depth));
-                        }
+                    case "And": {
+                        const l = await this.evalExpr(n.left, env, depth);
+                        return this.isTrue(l) && this.isTrue(await this.evalExpr(n.right, env, depth));
                     }
-
                     case "Binary": {
-                        const l = await this.evalExpr(node.left, env, depth);
-                        const r = await this.evalExpr(node.right, env, depth);
-                        switch (node.op) {
-                            case TokenType.Plus:    return this.add(l, r, node.line);
-                            case TokenType.Minus:   return this.sub(l, r, node.line);
-                            case TokenType.Star:    return this.mul(l, r, node.line);
-                            case TokenType.Slash:   return this.div(l, r, node.line);
-                            case TokenType.Percent: return this.mod(l, r, node.line);
+                        const l = await this.evalExpr(n.left, env, depth);
+                        const r = await this.evalExpr(n.right, env, depth);
+                        switch (n.op) {
+                            case TokenType.Plus:    return this.add(l, r, n.line);
+                            case TokenType.Minus:   return this.sub(l, r, n.line);
+                            case TokenType.Star:    return this.mul(l, r, n.line);
+                            case TokenType.Slash:   return this.div(l, r, n.line);
+                            case TokenType.Percent: return this.mod(l, r, n.line);
                             case TokenType.EqEq:    return this.eq(l, r);
                             case TokenType.Neq:     return !this.eq(l, r);
-                            case TokenType.Lt:      return this.toNum(l, node.line) < this.toNum(r, node.line);
-                            case TokenType.Le:      return this.toNum(l, node.line) <= this.toNum(r, node.line);
-                            case TokenType.Gt:      return this.toNum(l, node.line) > this.toNum(r, node.line);
-                            case TokenType.Ge:      return this.toNum(l, node.line) >= this.toNum(r, node.line);
+                            case TokenType.Lt:      return this.toNum(l, n.line) < this.toNum(r, n.line);
+                            case TokenType.Le:      return this.toNum(l, n.line) <= this.toNum(r, n.line);
+                            case TokenType.Gt:      return this.toNum(l, n.line) > this.toNum(r, n.line);
+                            case TokenType.Ge:      return this.toNum(l, n.line) >= this.toNum(r, n.line);
                         }
                         break;
                     }
-
-                    case "BuiltinCall": {
-                        const evalArgs = [];
-                        for (const arg of node.args) {
-                            evalArgs.push(await this.evalExpr(arg, env, depth));
-                        }
-                        return this.callBuiltin(node.name, evalArgs, node.line);
+                    case "Builtin": {
+                        const args = [];
+                        for (const a of n.args) args.push(await this.evalExpr(a, env, depth));
+                        return this.builtin(n.name, args, n.line);
                     }
-
-                    case "UserCall": {
-                        if (depth > 250) {
-                            throw new SKRuntimeError("Runtime Error: Maximum recursion depth exceeded.", node.line);
-                        }
-                        const fnMeta = this.ast.functions.get(node.name);
-                        const fnEnv = new Map();
-                        for (let i = 0; i < fnMeta.params.length; i++) {
-                            const argVal = await this.evalExpr(node.args[i], env, depth);
-                            fnEnv.set(fnMeta.params[i], argVal);
+                    case "Call": {
+                        if (depth > 250) throw new RuntimeError("Runtime Error: Recursion limit exceeded.", n.line);
+                        const fn = this.ast.functions.get(n.name);
+                        const fEnv = new Map();
+                        for (let i = 0; i < fn.params.length; i++) {
+                            fEnv.set(fn.params[i], await this.evalExpr(n.args[i], env, depth));
                         }
                         try {
-                            await this.execBlock(fnMeta.body, fnEnv, depth + 1);
+                            await this.execBlock(fn.body, fEnv, depth + 1);
                         } catch (sig) {
-                            if (sig instanceof ReturnSignal) {
-                                return sig.value;
-                            }
+                            if (sig instanceof BackSignal) return sig.value;
                             throw sig;
                         }
                         return null;
@@ -1775,128 +1720,283 @@ speak phrase`
             }
         }
 
-        // =====================================================================
-        // SECTION F: IDE CONTROLLER, SYNTAX HIGHLIGHTER & UI BINDINGS
-        // =====================================================================
-        const textarea = document.getElementById("code-textarea");
-        const backdrop = document.getElementById("highlight-backdrop");
-        const lineGutter = document.getElementById("line-gutter");
+        // =================================================================
+        // 7. UI CONTROLLER & CATEGORY VIEWS
+        // =================================================================
+        const codeInput = document.getElementById("code-input");
+        const highlightLayer = document.getElementById("highlight-layer");
+        const gutter = document.getElementById("gutter");
         const filenameInput = document.getElementById("filename-input");
-        const dirtyIndicator = document.getElementById("dirty-indicator");
-        const terminalOutput = document.getElementById("terminal-output");
-        const compilerLogBadge = document.getElementById("compiler-log-badge");
-        const runtimeWinTitle = document.getElementById("runtime-win-title");
-        const runtimeWinIcon = document.getElementById("runtime-win-icon");
-        const runtimeWinIconFallback = document.getElementById("runtime-win-icon-fallback");
-        const runtimeStatePill = document.getElementById("runtime-state-pill");
-        const speakingIndicator = document.getElementById("speaking-indicator");
-        const statusLeft = document.getElementById("status-left");
-        const statusRight = document.getElementById("status-right");
+        const dirtyDot = document.getElementById("dirty-dot");
+        const buildStrip = document.getElementById("build-strip");
+        const consoleStream = document.getElementById("console-stream");
+        const winTitle = document.getElementById("win-title");
+        const winIcon = document.getElementById("win-icon");
+        const stateBadge = document.getElementById("state-badge");
+        const speakBadge = document.getElementById("speak-badge");
+        const statusMsg = document.getElementById("status-msg");
+        const statusCaret = document.getElementById("status-caret");
         const btnRun = document.getElementById("btn-run");
         const btnStop = document.getElementById("btn-stop");
 
-        let activeRuntime = null;
-        let errorLineNumber = null;
-        let ttsEnabled = true;
+        let currentRuntime = null;
+        let errLine = null;
+        let voiceEnabled = true;
 
-        function escapeHtml(str) {
-            return str
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;");
+        function escHtml(s) {
+            return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         }
 
-        // Single-pass lexical syntax highlighter (accurate to SKLang tokens)
-        function highlightCode(source) {
-            const lines = source.split("\n");
-            const tokenPattern = /(\/\/[^\n]*|'[^'\n]*'|"[^"\n]*"|\b(?:head|with|say|line|speak|run|store|into|in|repeat|make|back|return|end|True|False|true|false|and|or|not)\b|\b(?:add|sub|mul|div|mod|pow|sqrt|abs|round|min|max|len|upper|lower|str|num)\b|\b\d+(?:\.\d+)?\b)/g;
-
-            const highlightedLines = lines.map((lineText, idx) => {
-                const lineNum = idx + 1;
-                let result = "";
-                let lastIndex = 0;
-                tokenPattern.lastIndex = 0;
-                let match;
-
-                while ((match = tokenPattern.exec(lineText)) !== null) {
-                    if (match.index > lastIndex) {
-                        result += escapeHtml(lineText.slice(lastIndex, match.index));
-                    }
-                    const tok = match[0];
-                    let cls = "";
-                    if (tok.startsWith("//")) cls = "tok-comment";
-                    else if (tok.startsWith("'")) cls = "tok-sstring";
-                    else if (tok.startsWith('"')) cls = "tok-dstring";
-                    else if (/^\d/.test(tok)) cls = "tok-number";
-                    else if (Object.prototype.hasOwnProperty.call(BUILTIN_FUNCTIONS, tok)) cls = "tok-builtin";
-                    else cls = "tok-keyword";
-
-                    result += `<span class="${cls}">${escapeHtml(tok)}</span>`;
-                    lastIndex = tokenPattern.lastIndex;
+        function highlightSK(src) {
+            const rx = /(\/\/[^\n]*|'[^'\n]*'|"[^"\n]*"|\b(?:head|with|say|line|speak|run|store|into|in|repeat|make|back|return|end|True|False|true|false|and|or|not)\b|\b(?:add|sub|mul|div|mod|pow|sqrt|abs|round|min|max|len|upper|lower|str|num)\b|\b\d+(?:\.\d+)?\b)/g;
+            return src.split("\n").map((line, i) => {
+                const ln = i + 1;
+                let out = "";
+                let last = 0;
+                rx.lastIndex = 0;
+                let m;
+                while ((m = rx.exec(line)) !== null) {
+                    if (m.index > last) out += escHtml(line.slice(last, m.index));
+                    const t = m[0];
+                    let cls = "tok-keyword";
+                    if (t.startsWith("//")) cls = "tok-comment";
+                    else if (t.startsWith("'")) cls = "tok-sstring";
+                    else if (t.startsWith('"')) cls = "tok-dstring";
+                    else if (t[0] >= "0" && t[0] <= "9") cls = "tok-number";
+                    else if (Object.prototype.hasOwnProperty.call(BuiltinFunctions, t)) cls = "tok-builtin";
+                    out += `<span class="${cls}">${escHtml(t)}</span>`;
+                    last = rx.lastIndex;
                 }
-
-                if (lastIndex < lineText.length) {
-                    result += escapeHtml(lineText.slice(lastIndex));
-                }
-
-                if (errorLineNumber === lineNum) {
-                    return `<span class="error-line-highlight">${result || " "}</span>`;
-                }
-                return result;
-            });
-
-            // Add trailing newline so scrolling matches textarea perfectly
-            return highlightedLines.join("\n") + "\n";
+                if (last < line.length) out += escHtml(line.slice(last));
+                return errLine === ln ? `<span class="err-row">${out || " "}</span>` : out;
+            }).join("\n") + "\n";
         }
 
-        function updateGutter() {
-            const linesCount = textarea.value.split("\n").length;
-            const caretPos = textarea.selectionStart;
-            const activeLine = textarea.value.slice(0, caretPos).split("\n").length;
-
-            let html = "";
-            for (let i = 1; i <= linesCount; i++) {
-                const isErr = i === errorLineNumber;
-                const isAct = i === activeLine;
-                const cls = isErr
-                    ? "text-rose-400 font-bold"
-                    : isAct
-                        ? "text-sky-400 font-semibold"
-                        : "text-slate-600";
-                html += `<div class="gutter-line ${cls}">${i}</div>`;
+        function renderEditor() {
+            highlightLayer.innerHTML = highlightSK(codeInput.value);
+            const total = codeInput.value.split("\n").length;
+            const active = codeInput.value.slice(0, codeInput.selectionStart).split("\n").length;
+            let gHtml = "";
+            for (let i = 1; i <= total; i++) {
+                const c = i === errLine ? "text-rose-400 font-bold" : (i === active ? "text-accent font-medium" : "text-slate-600");
+                gHtml += `<div class="gutter-row ${c}">${i}</div>`;
             }
-            lineGutter.innerHTML = html;
-        }
+            gutter.innerHTML = gHtml;
 
-        function updateCaretStatus() {
-            const pos = textarea.selectionStart;
-            const before = textarea.value.slice(0, pos);
-            const lines = before.split("\n");
-            const ln = lines.length;
-            const col = lines[lines.length - 1].length + 1;
-            statusRight.innerHTML = `Ln ${ln}, Col ${col} &nbsp;|&nbsp; UTF-8 &nbsp;|&nbsp; SKLang (.sk)`;
-        }
-
-        function syncEditor() {
-            backdrop.innerHTML = highlightCode(textarea.value);
-            updateGutter();
-            updateCaretStatus();
+            const before = codeInput.value.slice(0, codeInput.selectionStart).split("\n");
+            statusCaret.innerHTML = `Ln ${before.length}, Col ${before[before.length - 1].length + 1} &nbsp;|&nbsp; .sk`;
             syncScroll();
         }
 
         function syncScroll() {
-            backdrop.scrollTop = textarea.scrollTop;
-            backdrop.scrollLeft = textarea.scrollLeft;
-            lineGutter.scrollTop = textarea.scrollTop;
+            highlightLayer.scrollTop = codeInput.scrollTop;
+            highlightLayer.scrollLeft = codeInput.scrollLeft;
+            gutter.scrollTop = codeInput.scrollTop;
         }
 
-        function setRunningState(isRunning) {
-            if (isRunning) {
+        // Switch between Category Sections (Workspace, Examples, Syntax, Tokens)
+        function switchView(viewName) {
+            ["workspace", "examples", "syntax", "tokens"].forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (v === viewName) {
+                    el.classList.remove("hidden");
+                    if (v === "workspace") el.classList.add("flex");
+                } else {
+                    el.classList.add("hidden");
+                    el.classList.remove("flex");
+                }
+            });
+
+            document.querySelectorAll(".nav-tab").forEach(btn => {
+                btn.classList.toggle("active", btn.getAttribute("data-view") === viewName);
+            });
+
+            if (viewName === "tokens") renderTokensView();
+        }
+
+        document.querySelectorAll(".nav-tab").forEach(btn => {
+            btn.addEventListener("click", () => switchView(btn.getAttribute("data-view")));
+        });
+
+        // Populate Categorized Examples
+        function renderExamples(cat = "all") {
+            const grid = document.getElementById("examples-grid");
+            grid.innerHTML = "";
+            const filtered = cat === "all" ? EXAMPLE_ITEMS : EXAMPLE_ITEMS.filter(x => x.cat === cat);
+
+            filtered.forEach(item => {
+                const card = document.createElement("div");
+                card.className = "bg-panel border border-line rounded-xl overflow-hidden flex flex-col justify-between";
+                card.innerHTML = `
+                    <div>
+                        <div class="px-4 py-2.5 bg-surface border-b border-line flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <img src="favicon.png" alt="" class="w-4 h-4 object-contain">
+                                <span class="text-xs font-semibold text-white">${escHtml(item.title)}</span>
+                            </div>
+                            <span class="text-[11px] font-mono text-slate-500">${escHtml(item.file)}</span>
+                        </div>
+                        <pre class="p-4 font-mono text-xs text-slate-300 overflow-x-auto leading-relaxed select-text">${escHtml(item.code)}</pre>
+                    </div>
+                    <div class="px-4 py-2.5 bg-surface/60 border-t border-line flex items-center justify-end gap-2">
+                        <button class="load-ex-btn px-3 py-1 text-xs font-medium bg-elevated hover:bg-slate-700 text-slate-200 rounded-md transition">Load</button>
+                        <button class="run-ex-btn px-3 py-1 text-xs font-semibold bg-mint hover:brightness-110 text-slate-950 rounded-md transition">Run</button>
+                    </div>
+                `;
+                card.querySelector(".load-ex-btn").addEventListener("click", () => {
+                    if (currentRuntime) currentRuntime.stop();
+                    codeInput.value = item.code;
+                    filenameInput.value = item.file;
+                    dirtyDot.classList.add("hidden");
+                    errLine = null;
+                    renderEditor();
+                    switchView("workspace");
+                    statusMsg.textContent = item.file;
+                });
+                card.querySelector(".run-ex-btn").addEventListener("click", () => {
+                    if (currentRuntime) currentRuntime.stop();
+                    codeInput.value = item.code;
+                    filenameInput.value = item.file;
+                    dirtyDot.classList.add("hidden");
+                    errLine = null;
+                    renderEditor();
+                    switchView("workspace");
+                    runCode();
+                });
+                grid.appendChild(card);
+            });
+        }
+
+        document.querySelectorAll(".ex-cat-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".ex-cat-btn").forEach(b => {
+                    b.classList.remove("bg-elevated", "text-white");
+                    b.classList.add("bg-panel", "text-slate-400");
+                });
+                btn.classList.remove("bg-panel", "text-slate-400");
+                btn.classList.add("bg-elevated", "text-white");
+                renderExamples(btn.getAttribute("data-cat"));
+            });
+        });
+
+        // Populate Categorized Syntax Reference
+        function renderSyntax(scat = "all") {
+            const grid = document.getElementById("syntax-grid");
+            grid.innerHTML = "";
+            const filtered = scat === "all" ? SYNTAX_ITEMS : SYNTAX_ITEMS.filter(x => x.scat === scat);
+
+            filtered.forEach(item => {
+                const card = document.createElement("div");
+                card.className = "bg-panel border border-line rounded-xl overflow-hidden flex flex-col justify-between";
+                card.innerHTML = `
+                    <div>
+                        <div class="px-4 py-2.5 bg-surface border-b border-line flex items-center justify-between">
+                            <span class="text-xs font-semibold text-accent">${escHtml(item.title)}</span>
+                            <button class="ins-syn-btn px-2 py-0.5 text-[11px] font-medium bg-elevated hover:bg-slate-700 text-slate-200 rounded transition">+ Insert</button>
+                        </div>
+                        <pre class="p-4 font-mono text-xs text-slate-200 overflow-x-auto leading-relaxed select-text">${escHtml(item.code)}</pre>
+                    </div>
+                `;
+                card.querySelector(".ins-syn-btn").addEventListener("click", () => {
+                    insertAtCursor(item.insert);
+                    switchView("workspace");
+                });
+                grid.appendChild(card);
+            });
+        }
+
+        document.querySelectorAll(".syn-cat-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".syn-cat-btn").forEach(b => {
+                    b.classList.remove("bg-elevated", "text-white");
+                    b.classList.add("bg-panel", "text-slate-400");
+                });
+                btn.classList.remove("bg-panel", "text-slate-400");
+                btn.classList.add("bg-elevated", "text-white");
+                renderSyntax(btn.getAttribute("data-scat"));
+            });
+        });
+
+        // Populate Token Inspector View
+        function renderTokensView() {
+            const grid = document.getElementById("token-grid");
+            const summary = document.getElementById("token-summary");
+            grid.innerHTML = "";
+            try {
+                const tokens = new Lexer(codeInput.value).tokenize();
+                summary.textContent = `${tokens.length} tokens`;
+                tokens.forEach((t, idx) => {
+                    const cell = document.createElement("div");
+                    cell.className = "bg-panel border border-line px-3 py-2 rounded-lg flex items-center justify-between gap-2";
+                    cell.innerHTML = `
+                        <span class="truncate"><span class="text-slate-500">${idx}</span> <span class="text-accent font-semibold">${t.type}</span></span>
+                        <span class="text-emerald-300 truncate max-w-[130px]">${escHtml(JSON.stringify(t.text))} <span class="text-slate-500">:${t.line}</span></span>
+                    `;
+                    grid.appendChild(cell);
+                });
+            } catch (e) {
+                summary.innerHTML = `<span class="text-rose-400">Line ${e.line}: ${escHtml(e.message)}</span>`;
+            }
+        }
+
+        document.getElementById("btn-refresh-tokens").addEventListener("click", renderTokensView);
+
+        // Terminal Helpers
+        function appendLine(txt, cls = "text-slate-100") {
+            const div = document.createElement("div");
+            div.className = `whitespace-pre-wrap break-words min-h-[1.35rem] ${cls}`;
+            div.textContent = txt;
+            consoleStream.appendChild(div);
+            consoleStream.scrollTop = consoleStream.scrollHeight;
+        }
+
+        function askTerminal(prompt) {
+            return new Promise(resolve => {
+                stateBadge.textContent = "INPUT";
+                stateBadge.className = "text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300";
+
+                const row = document.createElement("div");
+                row.className = "flex items-center flex-wrap gap-1 text-emerald-300";
+                if (prompt) {
+                    const lbl = document.createElement("span");
+                    lbl.className = "whitespace-pre-wrap";
+                    lbl.textContent = prompt;
+                    row.appendChild(lbl);
+                }
+
+                const inp = document.createElement("input");
+                inp.type = "text";
+                inp.className = "flex-1 min-w-[120px] bg-surface text-white font-mono text-[13.5px] px-2 py-0.5 rounded border border-accent focus:outline-none";
+                row.appendChild(inp);
+                consoleStream.appendChild(row);
+                consoleStream.scrollTop = consoleStream.scrollHeight;
+                inp.focus();
+
+                inp.addEventListener("keydown", e => {
+                    if (e.key === "Enter") {
+                        e.preventDefault();
+                        const val = inp.value;
+                        inp.remove();
+                        const out = document.createElement("span");
+                        out.className = "text-sky-300 font-medium";
+                        out.textContent = val;
+                        row.appendChild(out);
+
+                        stateBadge.textContent = "RUNNING";
+                        stateBadge.className = "text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300";
+                        resolve(val);
+                    }
+                });
+            });
+        }
+
+        function setRunningUI(running) {
+            if (running) {
                 btnRun.classList.add("hidden");
                 btnStop.classList.remove("hidden");
                 btnStop.classList.add("flex");
-                runtimeStatePill.textContent = "RUNNING";
-                runtimeStatePill.className = "text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+                stateBadge.textContent = "RUNNING";
+                stateBadge.className = "text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300";
             } else {
                 btnStop.classList.add("hidden");
                 btnStop.classList.remove("flex");
@@ -1904,482 +2004,312 @@ speak phrase`
             }
         }
 
-        function appendTerminalLine(text, className = "text-slate-100") {
-            const div = document.createElement("div");
-            div.className = `whitespace-pre-wrap break-words min-h-[1.35rem] ${className}`;
-            div.textContent = text;
-            terminalOutput.appendChild(div);
-            terminalOutput.scrollTop = terminalOutput.scrollHeight;
-        }
-
-        // Interactive inline input widget for `store 'prompt' into var`
-        function requestTerminalInput(promptText) {
-            return new Promise((resolve) => {
-                runtimeStatePill.textContent = "INPUT";
-                runtimeStatePill.className = "text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30";
-
-                const row = document.createElement("div");
-                row.className = "flex items-center flex-wrap gap-1 text-emerald-300";
-
-                if (promptText) {
-                    const span = document.createElement("span");
-                    span.className = "whitespace-pre-wrap text-emerald-300";
-                    span.textContent = promptText;
-                    row.appendChild(span);
-                }
-
-                const input = document.createElement("input");
-                input.type = "text";
-                input.className = "flex-1 min-w-[140px] bg-sk-surface/80 text-white font-mono text-sm px-2 py-0.5 rounded border border-sky-500/50 focus:outline-none focus:border-sky-400";
-                input.placeholder = "Type value & press Enter...";
-                row.appendChild(input);
-
-                terminalOutput.appendChild(row);
-                terminalOutput.scrollTop = terminalOutput.scrollHeight;
-                input.focus();
-
-                const finalize = () => {
-                    const val = input.value;
-                    input.remove();
-                    const answered = document.createElement("span");
-                    answered.className = "text-sky-300 font-semibold";
-                    answered.textContent = val;
-                    row.appendChild(answered);
-
-                    runtimeStatePill.textContent = "RUNNING";
-                    runtimeStatePill.className = "text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
-                    resolve(val);
-                };
-
-                input.addEventListener("keydown", (e) => {
-                    if (e.key === "Enter") {
-                        e.preventDefault();
-                        finalize();
-                    }
-                });
-            });
-        }
-
-        async function compileAndRun() {
-            if (activeRuntime) {
-                activeRuntime.stop();
-                activeRuntime = null;
+        async function runCode() {
+            switchView("workspace");
+            if (currentRuntime) {
+                currentRuntime.stop();
+                currentRuntime = null;
             }
 
-            errorLineNumber = null;
-            syncEditor();
-            terminalOutput.innerHTML = "";
+            errLine = null;
+            renderEditor();
+            consoleStream.innerHTML = "";
 
-            const fileName = filenameInput.value.trim() || "program.sk";
-            const source = textarea.value;
-            const startTime = performance.now();
-
-            // Reset virtual window header to defaults before running
-            runtimeWinTitle.textContent = `SK Web Console — ${fileName}`;
-            runtimeWinIcon.src = "favicon.png";
-            runtimeWinIcon.style.display = "block";
-            runtimeWinIconFallback.classList.add("hidden");
-
-            statusLeft.textContent = `Compiling ${fileName}...`;
+            const file = filenameInput.value.trim() || "program.sk";
+            winTitle.textContent = file;
+            winIcon.src = "favicon.png";
 
             let ast;
             try {
-                const lexer = new SKLexer(source);
-                const tokens = lexer.tokenize();
-                const parser = new SKParser(tokens);
-                ast = parser.parseProgram();
-            } catch (err) {
-                const line = err.line || 1;
-                errorLineNumber = line;
-                syncEditor();
-
-                const errText = `${fileName}(${line}): error: ${err.message}`;
-                compilerLogBadge.innerHTML = `<span class="text-rose-400 font-semibold">${escapeHtml(errText)}</span>`;
-                runtimeStatePill.textContent = "ERROR";
-                runtimeStatePill.className = "text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30";
-                statusLeft.textContent = "Compilation failed";
-
-                appendTerminalLine(errText, "text-rose-400 font-semibold");
+                const tokens = new Lexer(codeInput.value).tokenize();
+                ast = new Parser(tokens).parse();
+            } catch (e) {
+                errLine = e.line || 1;
+                renderEditor();
+                const msg = `${file}(${errLine}): error: ${e.message}`;
+                buildStrip.innerHTML = `<span class="text-rose-400">${escHtml(msg)}</span>`;
+                stateBadge.textContent = "ERROR";
+                stateBadge.className = "text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/15 text-rose-300";
+                statusMsg.textContent = "Error";
+                appendLine(msg, "text-rose-400");
                 return;
             }
 
-            // Compilation succeeded — match exact output style of compiler.bat / skide.bat
-            const webTargetName = fileName.replace(/\.sk$/i, "") + ".web";
-            compilerLogBadge.innerHTML = `<span class="text-slate-400">[skweblang] :</span> <span class="text-white font-semibold">${escapeHtml(fileName)}</span> <span class="text-slate-600 mx-1">→</span> <span class="text-emerald-400 font-semibold">${escapeHtml(webTargetName)}</span>`;
-            statusLeft.textContent = `Running ${webTargetName}...`;
-            setRunningState(true);
+            const outName = file.replace(/\.sk$/i, "") + ".web";
+            buildStrip.innerHTML = `<span class="text-slate-400">[skweblang] :</span> <span class="text-white">${escHtml(file)}</span> <span class="text-slate-600">→</span> <span class="text-mint">${escHtml(outName)}</span>`;
+            statusMsg.textContent = outName;
+            setRunningUI(true);
 
-            const runtime = new SKWebRuntime({
-                getFileName: () => fileName,
-                onHead: (title, iconPath) => {
-                    runtimeWinTitle.textContent = title;
-                    if (iconPath) {
-                        runtimeWinIcon.src = iconPath;
-                        runtimeWinIcon.style.display = "block";
-                        runtimeWinIconFallback.classList.add("hidden");
-                    }
+            const rt = new SkRuntime({
+                getFileName: () => file,
+                onHead: (title, icon) => {
+                    winTitle.textContent = title;
+                    winIcon.src = icon || "favicon.png";
                 },
-                onSay: (text) => appendTerminalLine(text, "text-slate-100"),
-                onShellOutput: (text) => appendTerminalLine(text, "text-sky-300/90"),
-                onClear: () => { terminalOutput.innerHTML = ""; },
-                onInput: (prompt) => requestTerminalInput(prompt),
-                onSpeakState: (isSpeaking) => {
-                    if (isSpeaking) {
-                        speakingIndicator.classList.remove("hidden");
-                        speakingIndicator.classList.add("flex");
-                    } else {
-                        speakingIndicator.classList.add("hidden");
-                        speakingIndicator.classList.remove("flex");
-                    }
+                onSay: txt => appendLine(txt, "text-slate-100"),
+                onRunOut: txt => appendLine(txt, "text-sky-300"),
+                onClear: () => { consoleStream.innerHTML = ""; },
+                onInput: prompt => askTerminal(prompt),
+                onSpeak: active => {
+                    speakBadge.classList.toggle("hidden", !active);
+                    speakBadge.classList.toggle("flex", active);
                 }
             });
-            runtime.ttsEnabled = ttsEnabled;
-            activeRuntime = runtime;
+            rt.voiceEnabled = voiceEnabled;
+            currentRuntime = rt;
 
             try {
-                await runtime.runProgram(ast);
-                const elapsed = ((performance.now() - startTime) / 1000).toFixed(2);
-                appendTerminalLine("");
-                appendTerminalLine(`[Process exited cleanly in ${elapsed}s]`, "text-slate-500 text-xs");
-                runtimeStatePill.textContent = "FINISHED";
-                runtimeStatePill.className = "text-[10px] font-mono px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30";
-                statusLeft.textContent = `Finished ${fileName} (${elapsed}s)`;
-            } catch (err) {
-                if (err instanceof SKStopSignal) {
-                    appendTerminalLine("");
-                    appendTerminalLine("[Execution stopped by user]", "text-amber-400 text-xs");
-                    runtimeStatePill.textContent = "STOPPED";
-                    runtimeStatePill.className = "text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30";
-                    statusLeft.textContent = "Execution stopped";
+                await rt.execute(ast);
+                stateBadge.textContent = "DONE";
+                stateBadge.className = "text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/15 text-sky-300";
+                statusMsg.textContent = "Done";
+            } catch (e) {
+                if (e instanceof StopSignal) {
+                    stateBadge.textContent = "STOPPED";
+                    stateBadge.className = "text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300";
+                    statusMsg.textContent = "Stopped";
                 } else {
-                    if (err.line) {
-                        errorLineNumber = err.line;
-                        syncEditor();
+                    if (e.line) {
+                        errLine = e.line;
+                        renderEditor();
                     }
-                    appendTerminalLine(err.message, "text-rose-400 font-semibold");
-                    runtimeStatePill.textContent = "RUNTIME ERR";
-                    runtimeStatePill.className = "text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30";
-                    statusLeft.textContent = "Runtime error";
+                    appendLine(e.message, "text-rose-400");
+                    stateBadge.textContent = "ERROR";
+                    stateBadge.className = "text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/15 text-rose-300";
+                    statusMsg.textContent = "Runtime error";
                 }
             } finally {
-                if (activeRuntime === runtime) {
-                    activeRuntime = null;
-                }
-                setRunningState(false);
+                if (currentRuntime === rt) currentRuntime = null;
+                setRunningUI(false);
             }
         }
 
-        // Export compiled SK program as a self-contained HTML file
-        function exportStandaloneHtml() {
-            const fileName = filenameInput.value.trim() || "program.sk";
-            const source = textarea.value;
-
+        function exportStandalone() {
+            const file = filenameInput.value.trim() || "program.sk";
             let ast;
             try {
-                const lexer = new SKLexer(source);
-                const parser = new SKParser(lexer.tokenize());
-                ast = parser.parseProgram();
-            } catch (err) {
-                compileAndRun(); // Trigger error display in console
+                ast = new Parser(new Lexer(codeInput.value).tokenize()).parse();
+            } catch {
+                runCode();
                 return;
             }
 
-            const appTitle = ast.windowTitle || fileName.replace(/\.sk$/i, "");
-            const appIcon = ast.iconPath || "favicon.png";
-            const serializedAst = JSON.stringify({
-                windowTitle: ast.windowTitle,
-                iconPath: ast.iconPath,
+            const title = ast.windowTitle || file.replace(/\.sk$/i, "");
+            const icon = ast.iconPath || "favicon.png";
+            const payload = JSON.stringify({
                 functions: Array.from(ast.functions.entries()),
-                mainStatements: ast.mainStatements
+                mainBody: ast.mainBody
             });
 
-            const standaloneHtml = `<!DOCTYPE html>
+            const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(appTitle)}</title>
-<link rel="icon" type="image/png" href="${escapeHtml(appIcon)}">
+<title>${escHtml(title)}</title>
+<link rel="icon" type="image/png" href="${escHtml(icon)}">
 <style>
-  body { margin: 0; background: #070a10; color: #f1f5f9; font-family: 'Consolas', monospace; display: flex; justify-content: center; padding: 24px; }
-  .win { width: 100%; max-width: 780px; background: #0b0f17; border: 1px solid #1e293b; border-radius: 12px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
-  .bar { background: #0f1522; padding: 10px 16px; border-bottom: 1px solid #1e293b; font-family: system-ui, sans-serif; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 10px; }
-  .out { padding: 18px; min-height: 320px; line-height: 1.6; font-size: 14px; }
-  .line { white-space: pre-wrap; min-height: 1.4em; }
-  input { background: #161f33; color: #fff; border: 1px solid #38bdf8; border-radius: 4px; padding: 2px 8px; font-family: inherit; font-size: 14px; outline: none; }
+  body { margin:0; background:#090d14; color:#e6edf7; font-family:Consolas,monospace; display:flex; justify-content:center; padding:24px; }
+  .win { width:100%; max-width:720px; background:#0e131d; border:1px solid #1f2a3d; border-radius:12px; overflow:hidden; }
+  .bar { background:#131a27; padding:10px 14px; border-bottom:1px solid #1f2a3d; font-family:system-ui,sans-serif; font-size:13px; font-weight:600; display:flex; align-items:center; gap:8px; }
+  .out { padding:16px; min-height:280px; line-height:1.6; font-size:14px; }
+  .row { white-space:pre-wrap; min-height:1.4em; }
+  input { background:#192233; color:#fff; border:1px solid #4ea8de; border-radius:4px; padding:2px 8px; font-family:inherit; font-size:14px; outline:none; }
 </style>
 </head>
 <body>
 <div class="win">
-  <div class="bar"><img src="${escapeHtml(appIcon)}" width="18" height="18" onerror="this.style.display='none'"><span>${escapeHtml(appTitle)}</span></div>
+  <div class="bar"><img src="${escHtml(icon)}" width="16" height="16" onerror="this.onerror=null;this.src='favicon.png'"><span>${escHtml(title)}</span></div>
   <div class="out" id="out"></div>
 </div>
 <script>
-const AST_DATA = ${serializedAst};
-const outEl = document.getElementById('out');
-function say(txt, color='#f1f5f9') { const d = document.createElement('div'); d.className='line'; d.style.color=color; d.textContent=txt; outEl.appendChild(d); }
-function ask(prompt) {
-  return new Promise(res => {
-    const d = document.createElement('div'); d.className='line'; d.style.color='#34d399';
-    if (prompt) d.appendChild(document.createTextNode(prompt));
-    const inp = document.createElement('input'); d.appendChild(inp); outEl.appendChild(d); inp.focus();
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { const v = inp.value; inp.remove(); const s = document.createElement('span'); s.style.color='#38bdf8'; s.textContent=v; d.appendChild(s); res(v); } });
-  });
+const DATA=${payload};
+const out=document.getElementById('out');
+const fns=new Map(DATA.functions);
+function say(t,c='#e6edf7'){const d=document.createElement('div');d.className='row';d.style.color=c;d.textContent=t;out.appendChild(d);}
+function ask(p){return new Promise(r=>{const d=document.createElement('div');d.className='row';d.style.color='#4ad295';if(p)d.appendChild(document.createTextNode(p));const i=document.createElement('input');d.appendChild(i);out.appendChild(d);i.focus();i.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=i.value;i.remove();const s=document.createElement('span');s.style.color='#56b6f5';s.textContent=v;d.appendChild(s);r(v);}});});}
+function fmt(v){if(v==null)return'null';if(typeof v==='boolean')return v?'true':'false';if(typeof v==='number')return parseFloat(v.toPrecision(15)).toString();return String(v);}
+function num(v){if(typeof v==='number')return v;if(typeof v==='boolean')return v?1:0;const s=String(v).trim();if(s&&!Number.isNaN(Number(s)))return Number(s);throw new Error("Cannot convert '"+fmt(v)+"' to a number.");}
+function tru(v){if(v==null)return false;if(typeof v==='boolean')return v;if(typeof v==='number')return Math.abs(v)>1e-12;if(typeof v==='string')return v.length>0;return true;}
+async function blk(list,env){for(const s of list)await stm(s,env);}
+async function stm(s,env){
+  if(s.kind==='Say'){let t='';for(const p of s.parts)t+=fmt(await exp(p,env));say(t);}
+  else if(s.kind==='Line'){const n=s.countExpr?Math.max(1,Math.round(num(await exp(s.countExpr,env)))):1;for(let i=0;i<n;i++)say('');}
+  else if(s.kind==='Speak'){let t='';for(const p of s.parts)t+=fmt(await exp(p,env));if('speechSynthesis'in window)window.speechSynthesis.speak(new SpeechSynthesisUtterance(t));}
+  else if(s.kind==='StoreAssign'){env.set(s.target,await exp(s.expr,env));}
+  else if(s.kind==='StoreNegInit'){env.set(s.target,-num(await exp(s.expr,env)));}
+  else if(s.kind==='StoreCompound'){const r=await exp(s.expr,env),c=env.get(s.target);if(s.op==='Plus')env.set(s.target,(typeof c==='string'||typeof r==='string')?fmt(c)+fmt(r):num(c)+num(r));else if(s.op==='Minus')env.set(s.target,num(c)-num(r));else if(s.op==='Star')env.set(s.target,num(c)*num(r));else if(s.op==='Slash')env.set(s.target,num(c)/num(r));else if(s.op==='Percent')env.set(s.target,num(c)%num(r));}
+  else if(s.kind==='StoreInput'){const raw=await ask(s.prompt),t=raw.trim();env.set(s.target,(t&&!Number.isNaN(Number(t)))?Number(t):raw);}
+  else if(s.kind==='RepeatCount'){const lim=Math.round(num(await exp(s.countExpr,env)));for(let i=0;i<lim;i++)await blk(s.body,env);}
+  else if(s.kind==='RepeatWhile'){if(s.autoInit&&!env.has(s.loopVar))env.set(s.loopVar,0);while(tru(await exp(s.cond,env))){await blk(s.body,env);if(s.stepStmt)await stm(s.stepStmt,env);}}
+  else if(s.kind==='If'){for(const b of s.branches){if(tru(await exp(b.cond,env))){await blk(b.body,env);return;}}if(s.elseBody)await blk(s.elseBody,env);}
+  else if(s.kind==='Back'){throw{__b:s.expr?await exp(s.expr,env):null};}
+  else if(s.kind==='CallStmt'){await exp(s.expr,env);}
 }
-function fmt(v) { if (v==null) return 'null'; if (typeof v==='boolean') return v?'true':'false'; if (typeof v==='number') return parseFloat(v.toPrecision(15)).toString(); return String(v); }
-function num(v) { if (typeof v==='number') return v; if (typeof v==='boolean') return v?1:0; const n = Number(String(v).trim()); if (!Number.isNaN(n) && String(v).trim()!=='') return n; throw new Error("Cannot convert '"+fmt(v)+"' to number"); }
-function tru(v) { if (v==null) return false; if (typeof v==='boolean') return v; if (typeof v==='number') return Math.abs(v)>1e-12; if (typeof v==='string') return v.length>0; return true; }
-const fns = new Map(AST_DATA.functions);
-async function execBlock(stmts, env) { for (const s of stmts) await execStmt(s, env); }
-async function execStmt(s, env) {
-  if (s.type==='Say') { let t=''; for (const p of s.parts) t+=fmt(await evalE(p, env)); say(t); }
-  else if (s.type==='Line') { const c = s.countExpr ? Math.max(1, Math.round(num(await evalE(s.countExpr, env)))) : 1; for(let i=0;i<c;i++) say(''); }
-  else if (s.type==='Speak') { let t=''; for (const p of s.parts) t+=fmt(await evalE(p, env)); if ('speechSynthesis' in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(t)); }
-  else if (s.type==='StoreAssign') { env.set(s.target, await evalE(s.expr, env)); }
-  else if (s.type==='StoreNegInit') { env.set(s.target, -num(await evalE(s.expr, env))); }
-  else if (s.type==='StoreCompound') {
-    const r = await evalE(s.expr, env), c = env.get(s.target);
-    if (s.op==='Plus') env.set(s.target, (typeof c==='string'||typeof r==='string') ? fmt(c)+fmt(r) : num(c)+num(r));
-    else if (s.op==='Minus') env.set(s.target, num(c)-num(r));
-    else if (s.op==='Star') env.set(s.target, num(c)*num(r));
-    else if (s.op==='Slash') env.set(s.target, num(c)/num(r));
-    else if (s.op==='Percent') env.set(s.target, num(c)%num(r));
-  }
-  else if (s.type==='StoreInput') { const raw = await ask(s.prompt); const n = Number(raw.trim()); env.set(s.target, (raw.trim()!=='' && !Number.isNaN(n)) ? n : raw); }
-  else if (s.type==='RepeatCount') { const lim = Math.round(num(await evalE(s.countExpr, env))); for(let i=0;i<lim;i++) await execBlock(s.body, env); }
-  else if (s.type==='RepeatWhile') { if (s.autoInit && !env.has(s.loopVar)) env.set(s.loopVar, 0); while (tru(await evalE(s.cond, env))) { await execBlock(s.body, env); if (s.stepStmt) await execStmt(s.stepStmt, env); } }
-  else if (s.type==='If') { for (const b of s.branches) { if (tru(await evalE(b.cond, env))) { await execBlock(b.body, env); return; } } if (s.elseBody) await execBlock(s.elseBody, env); }
-  else if (s.type==='Back') { throw { __ret: s.expr ? await evalE(s.expr, env) : null }; }
-  else if (s.type==='ExprStmt') { await evalE(s.expr, env); }
+async function exp(n,env){
+  if(n.kind==='Lit')return n.val;if(n.kind==='Var')return env.get(n.name);
+  if(n.kind==='Neg')return-num(await exp(n.expr,env));if(n.kind==='Not')return!tru(await exp(n.expr,env));
+  if(n.kind==='Or')return tru(await exp(n.left,env))||tru(await exp(n.right,env));
+  if(n.kind==='And')return tru(await exp(n.left,env))&&tru(await exp(n.right,env));
+  if(n.kind==='Binary'){const l=await exp(n.left,env),r=await exp(n.right,env);if(n.op==='Plus')return(typeof l==='string'||typeof r==='string')?fmt(l)+fmt(r):num(l)+num(r);if(n.op==='Minus')return num(l)-num(r);if(n.op==='Star')return num(l)*num(r);if(n.op==='Slash')return num(l)/num(r);if(n.op==='Percent')return num(l)%num(r);if(n.op==='EqEq')return(typeof l==='number'&&typeof r==='number')?Math.abs(l-r)<1e-9:fmt(l)===fmt(r);if(n.op==='Neq')return!((typeof l==='number'&&typeof r==='number')?Math.abs(l-r)<1e-9:fmt(l)===fmt(r));if(n.op==='Lt')return num(l)<num(r);if(n.op==='Le')return num(l)<=num(r);if(n.op==='Gt')return num(l)>num(r);if(n.op==='Ge')return num(l)>=num(r);}
+  if(n.kind==='Builtin'){const a=[];for(const x of n.args)a.push(await exp(x,env));const m={add:()=>num(a[0])+num(a[1]),sub:()=>num(a[0])-num(a[1]),mul:()=>num(a[0])*num(a[1]),div:()=>num(a[0])/num(a[1]),mod:()=>num(a[0])%num(a[1]),pow:()=>Math.pow(num(a[0]),num(a[1])),sqrt:()=>Math.sqrt(num(a[0])),abs:()=>Math.abs(num(a[0])),round:()=>Math.round(num(a[0])),min:()=>Math.min(num(a[0]),num(a[1])),max:()=>Math.max(num(a[0]),num(a[1])),len:()=>fmt(a[0]).length,upper:()=>fmt(a[0]).toUpperCase(),lower:()=>fmt(a[0]).toLowerCase(),str:()=>fmt(a[0]),num:()=>num(a[0])};return m[n.name]();}
+  if(n.kind==='Call'){const fn=fns.get(n.name),fe=new Map();for(let i=0;i<fn.params.length;i++)fe.set(fn.params[i],await exp(n.args[i],env));try{await blk(fn.body,fe);}catch(e){if(e&&'__b'in e)return e.__b;throw e;}return null;}
 }
-async function evalE(n, env) {
-  if (n.type==='Literal') return n.value;
-  if (n.type==='Var') return env.get(n.name);
-  if (n.type==='Unary') { const v = await evalE(n.expr, env); return n.op==='neg' ? -num(v) : !tru(v); }
-  if (n.type==='Logical') { const l = await evalE(n.left, env); return n.op==='or' ? tru(l)||tru(await evalE(n.right, env)) : tru(l)&&tru(await evalE(n.right, env)); }
-  if (n.type==='Binary') {
-    const l = await evalE(n.left, env), r = await evalE(n.right, env);
-    if (n.op==='Plus') return (typeof l==='string'||typeof r==='string') ? fmt(l)+fmt(r) : num(l)+num(r);
-    if (n.op==='Minus') return num(l)-num(r);
-    if (n.op==='Star') return num(l)*num(r);
-    if (n.op==='Slash') return num(l)/num(r);
-    if (n.op==='Percent') return num(l)%num(r);
-    if (n.op==='EqEq') return (typeof l==='number'&&typeof r==='number') ? Math.abs(l-r)<1e-9 : fmt(l)===fmt(r);
-    if (n.op==='Neq') return !((typeof l==='number'&&typeof r==='number') ? Math.abs(l-r)<1e-9 : fmt(l)===fmt(r));
-    if (n.op==='Lt') return num(l)<num(r); if (n.op==='Le') return num(l)<=num(r);
-    if (n.op==='Gt') return num(l)>num(r); if (n.op==='Ge') return num(l)>=num(r);
-  }
-  if (n.type==='BuiltinCall') {
-    const a = []; for (const x of n.args) a.push(await evalE(x, env));
-    const m = { add:()=>num(a[0])+num(a[1]), sub:()=>num(a[0])-num(a[1]), mul:()=>num(a[0])*num(a[1]), div:()=>num(a[0])/num(a[1]), mod:()=>num(a[0])%num(a[1]), pow:()=>Math.pow(num(a[0]),num(a[1])), sqrt:()=>Math.sqrt(num(a[0])), abs:()=>Math.abs(num(a[0])), round:()=>Math.round(num(a[0])), min:()=>Math.min(num(a[0]),num(a[1])), max:()=>Math.max(num(a[0]),num(a[1])), len:()=>fmt(a[0]).length, upper:()=>fmt(a[0]).toUpperCase(), lower:()=>fmt(a[0]).toLowerCase(), str:()=>fmt(a[0]), num:()=>num(a[0]) };
-    return m[n.name]();
-  }
-  if (n.type==='UserCall') {
-    const fn = fns.get(n.name), fEnv = new Map();
-    for (let i=0;i<fn.params.length;i++) fEnv.set(fn.params[i], await evalE(n.args[i], env));
-    try { await execBlock(fn.body, fEnv); } catch (e) { if (e && '__ret' in e) return e.__ret; throw e; }
-    return null;
-  }
-}
-execBlock(AST_DATA.mainStatements, new Map()).catch(e => say(e.message, '#f43f5e'));
+blk(DATA.mainBody,new Map()).catch(e=>say(e.message,'#f43f5e'));
 <\/script>
 </body>
 </html>`;
 
-            const blob = new Blob([standaloneHtml], { type: "text/html;charset=utf-8" });
+            const blob = new Blob([html], { type: "text/html;charset=utf-8" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = fileName.replace(/\.sk$/i, "") + ".html";
+            a.download = file.replace(/\.sk$/i, "") + ".html";
             a.click();
             URL.revokeObjectURL(url);
-            statusLeft.textContent = `Exported standalone web app: ${a.download}`;
+            statusMsg.textContent = a.download;
         }
 
-        // =====================================================================
-        // SECTION G: EVENT LISTENERS & KEYBOARD SHORTCUTS
-        // =====================================================================
-        textarea.addEventListener("input", () => {
-            dirtyIndicator.classList.remove("hidden");
-            if (errorLineNumber !== null) {
-                errorLineNumber = null;
-            }
-            syncEditor();
+        function insertAtCursor(snippet) {
+            const start = codeInput.selectionStart;
+            const end = codeInput.selectionEnd;
+            const pre = (start > 0 && codeInput.value[start - 1] !== "\n") ? "\n" : "";
+            const ins = pre + snippet + "\n";
+            codeInput.value = codeInput.value.slice(0, start) + ins + codeInput.value.slice(end);
+            codeInput.focus();
+            codeInput.selectionStart = codeInput.selectionEnd = start + ins.length;
+            dirtyDot.classList.remove("hidden");
+            renderEditor();
+        }
+
+        // File Menu Dropdown Logic
+        const fileDropdown = document.getElementById("file-dropdown");
+        document.getElementById("btn-file-menu").addEventListener("click", e => {
+            e.stopPropagation();
+            fileDropdown.classList.toggle("closed");
         });
+        window.addEventListener("click", () => fileDropdown.classList.add("closed"));
 
-        textarea.addEventListener("scroll", syncScroll);
-        textarea.addEventListener("click", () => { updateGutter(); updateCaretStatus(); });
-        textarea.addEventListener("keyup", () => { updateGutter(); updateCaretStatus(); });
-
-        // Smart Tab (4 spaces) & Auto-Indent on Enter
-        textarea.addEventListener("keydown", (e) => {
-            if (e.key === "Tab" && !e.ctrlKey && !e.altKey) {
-                e.preventDefault();
-                const start = textarea.selectionStart;
-                const end = textarea.selectionEnd;
-                textarea.value = textarea.value.slice(0, start) + "    " + textarea.value.slice(end);
-                textarea.selectionStart = textarea.selectionEnd = start + 4;
-                dirtyIndicator.classList.remove("hidden");
-                syncEditor();
-            } else if (e.key === "Enter" && !e.ctrlKey && !e.altKey) {
-                const start = textarea.selectionStart;
-                const before = textarea.value.slice(0, start);
-                const currentLine = before.split("\n").pop();
-                const indentMatch = currentLine.match(/^[ \t]*/);
-                const indent = indentMatch ? indentMatch[0] : "";
-                if (indent.length > 0) {
-                    e.preventDefault();
-                    const end = textarea.selectionEnd;
-                    textarea.value = textarea.value.slice(0, start) + "\n" + indent + textarea.value.slice(end);
-                    textarea.selectionStart = textarea.selectionEnd = start + 1 + indent.length;
-                    dirtyIndicator.classList.remove("hidden");
-                    syncEditor();
-                }
-            }
-        });
-
-        // Global Keyboard Shortcuts (F5, Ctrl+S, Ctrl+O)
-        window.addEventListener("keydown", (e) => {
-            if (e.key === "F5") {
-                e.preventDefault();
-                compileAndRun();
-            } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
-                e.preventDefault();
-                document.getElementById("btn-save").click();
-            } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "o") {
-                e.preventDefault();
-                document.getElementById("btn-open").click();
-            }
-        });
-
-        // Toolbar Button Bindings
-        btnRun.addEventListener("click", compileAndRun);
-        btnStop.addEventListener("click", () => {
-            if (activeRuntime) activeRuntime.stop();
-        });
-
-        document.getElementById("btn-new").addEventListener("click", () => {
-            if (activeRuntime) activeRuntime.stop();
+        function actionNew() {
+            if (currentRuntime) currentRuntime.stop();
             filenameInput.value = "untitled.sk";
-            textarea.value = "// New SK Web Lang Program\nhead 'My App'\n\nsay 'Hello, SK Web Lang!'\n";
-            dirtyIndicator.classList.add("hidden");
-            errorLineNumber = null;
-            syncEditor();
-            statusLeft.textContent = "Created new untitled.sk";
-        });
+            codeInput.value = `// SKLang Program\nhead 'My SK App' with 'favicon.png'\n\nstore 'Enter your name: ' into user\nsay 'Hello, ' user '!'`;
+            dirtyDot.classList.add("hidden");
+            errLine = null;
+            renderEditor();
+            switchView("workspace");
+            statusMsg.textContent = "untitled.sk";
+        }
 
-        document.getElementById("btn-open").addEventListener("click", () => {
-            document.getElementById("file-input").click();
-        });
+        function actionOpen() {
+            document.getElementById("hidden-file-picker").click();
+        }
 
-        document.getElementById("file-input").addEventListener("change", (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-                filenameInput.value = file.name.endsWith(".sk") ? file.name : file.name + ".sk";
-                textarea.value = String(reader.result).replace(/\r\n/g, "\n");
-                dirtyIndicator.classList.add("hidden");
-                errorLineNumber = null;
-                syncEditor();
-                statusLeft.textContent = `Opened ${filenameInput.value}`;
-            };
-            reader.readAsText(file);
-            e.target.value = "";
-        });
-
-        document.getElementById("btn-save").addEventListener("click", () => {
+        function actionSave() {
             let name = filenameInput.value.trim() || "program.sk";
             if (!name.toLowerCase().endsWith(".sk")) name += ".sk";
             filenameInput.value = name;
-            const blob = new Blob([textarea.value], { type: "text/plain;charset=utf-8" });
+            const blob = new Blob([codeInput.value], { type: "text/plain;charset=utf-8" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
             a.download = name;
             a.click();
             URL.revokeObjectURL(url);
-            dirtyIndicator.classList.add("hidden");
-            statusLeft.textContent = `Saved ${name}`;
+            dirtyDot.classList.add("hidden");
+            statusMsg.textContent = name;
+        }
+
+        document.getElementById("act-new").addEventListener("click", actionNew);
+        document.getElementById("act-open").addEventListener("click", actionOpen);
+        document.getElementById("act-save").addEventListener("click", actionSave);
+        document.getElementById("act-export").addEventListener("click", exportStandalone);
+
+        document.getElementById("hidden-file-picker").addEventListener("change", e => {
+            const f = e.target.files && e.target.files[0];
+            if (!f) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                filenameInput.value = f.name.endsWith(".sk") ? f.name : f.name + ".sk";
+                codeInput.value = String(reader.result).replace(/\r\n/g, "\n");
+                dirtyDot.classList.add("hidden");
+                errLine = null;
+                renderEditor();
+                switchView("workspace");
+                statusMsg.textContent = filenameInput.value;
+            };
+            reader.readAsText(f);
+            e.target.value = "";
         });
 
-        document.getElementById("btn-export-html").addEventListener("click", exportStandaloneHtml);
+        // Editor Input & Keybindings
+        codeInput.addEventListener("input", () => {
+            dirtyDot.classList.remove("hidden");
+            if (errLine !== null) errLine = null;
+            renderEditor();
+        });
+        codeInput.addEventListener("scroll", syncScroll);
+        codeInput.addEventListener("click", renderEditor);
+        codeInput.addEventListener("keyup", renderEditor);
 
-        document.getElementById("example-select").addEventListener("change", (e) => {
-            const key = e.target.value;
-            if (EXAMPLES[key]) {
-                if (activeRuntime) activeRuntime.stop();
-                textarea.value = EXAMPLES[key];
-                filenameInput.value = `${key}.sk`;
-                dirtyIndicator.classList.add("hidden");
-                errorLineNumber = null;
-                syncEditor();
-                statusLeft.textContent = `Loaded example: ${key}.sk`;
+        codeInput.addEventListener("keydown", e => {
+            if (e.key === "Tab" && !e.ctrlKey && !e.altKey) {
+                e.preventDefault();
+                const s = codeInput.selectionStart;
+                const end = codeInput.selectionEnd;
+                codeInput.value = codeInput.value.slice(0, s) + "    " + codeInput.value.slice(end);
+                codeInput.selectionStart = codeInput.selectionEnd = s + 4;
+                dirtyDot.classList.remove("hidden");
+                renderEditor();
+            } else if (e.key === "Enter" && !e.ctrlKey && !e.altKey) {
+                const s = codeInput.selectionStart;
+                const line = codeInput.value.slice(0, s).split("\n").pop();
+                const m = line.match(/^[ \t]*/);
+                const indent = m ? m[0] : "";
+                if (indent.length > 0) {
+                    e.preventDefault();
+                    const end = codeInput.selectionEnd;
+                    codeInput.value = codeInput.value.slice(0, s) + "\n" + indent + codeInput.value.slice(end);
+                    codeInput.selectionStart = codeInput.selectionEnd = s + 1 + indent.length;
+                    dirtyDot.classList.remove("hidden");
+                    renderEditor();
+                }
             }
         });
 
-        // Quick Snippet Insert Chips
-        document.querySelectorAll(".snippet-btn").forEach(btn => {
-            btn.addEventListener("click", () => {
-                const snippet = btn.getAttribute("data-snippet");
-                const start = textarea.selectionStart;
-                const end = textarea.selectionEnd;
-                const prefix = (start > 0 && textarea.value[start - 1] !== "\n") ? "\n" : "";
-                const insert = prefix + snippet + "\n";
-                textarea.value = textarea.value.slice(0, start) + insert + textarea.value.slice(end);
-                textarea.focus();
-                textarea.selectionStart = textarea.selectionEnd = start + insert.length;
-                dirtyIndicator.classList.remove("hidden");
-                syncEditor();
-            });
+        window.addEventListener("keydown", e => {
+            if (e.key === "F5") { e.preventDefault(); runCode(); }
+            else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); actionSave(); }
+            else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "o") { e.preventDefault(); actionOpen(); }
+            else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "n") { e.preventDefault(); actionNew(); }
         });
 
-        // TTS Toggle
-        document.getElementById("btn-tts-toggle").addEventListener("click", () => {
-            ttsEnabled = !ttsEnabled;
-            if (activeRuntime) activeRuntime.ttsEnabled = ttsEnabled;
-            document.getElementById("tts-icon").textContent = ttsEnabled ? "🔊" : "🔇";
-            document.getElementById("tts-label").textContent = ttsEnabled ? "TTS On" : "TTS Off";
-            if (!ttsEnabled && "speechSynthesis" in window) {
+        btnRun.addEventListener("click", runCode);
+        btnStop.addEventListener("click", () => { if (currentRuntime) currentRuntime.stop(); });
+
+        document.querySelectorAll(".kw-chip").forEach(btn => {
+            btn.addEventListener("click", () => insertAtCursor(btn.getAttribute("data-ins")));
+        });
+
+        document.getElementById("btn-tts").addEventListener("click", e => {
+            voiceEnabled = !voiceEnabled;
+            if (currentRuntime) currentRuntime.voiceEnabled = voiceEnabled;
+            e.currentTarget.textContent = voiceEnabled ? "Voice: On" : "Voice: Off";
+            if (!voiceEnabled && "speechSynthesis" in window) {
                 try { window.speechSynthesis.cancel(); } catch {}
             }
         });
 
-        // Clear Console
         document.getElementById("btn-clear").addEventListener("click", () => {
-            terminalOutput.innerHTML = "";
+            consoleStream.innerHTML = "";
         });
 
-        // Docs Modal
-        const docsModal = document.getElementById("docs-modal");
-        document.getElementById("btn-docs").addEventListener("click", () => docsModal.classList.remove("hidden"));
-        document.getElementById("btn-close-docs").addEventListener("click", () => docsModal.classList.add("hidden"));
-        docsModal.addEventListener("click", (e) => { if (e.target === docsModal) docsModal.classList.add("hidden"); });
-
-        // Token Inspector Modal
-        const tokensModal = document.getElementById("tokens-modal");
-        document.getElementById("btn-tokens").addEventListener("click", () => {
-            const listEl = document.getElementById("tokens-list");
-            listEl.innerHTML = "";
-            try {
-                const tokens = new SKLexer(textarea.value).tokenize();
-                tokens.forEach((t, idx) => {
-                    const item = document.createElement("div");
-                    item.className = "bg-sk-surface border border-sk-border px-2.5 py-1.5 rounded flex items-center justify-between gap-2";
-                    item.innerHTML = `<span><span class="text-slate-500">#${idx}</span> <span class="text-sky-400 font-semibold">${t.type}</span></span><span class="text-emerald-300 truncate max-w-[140px]">${escapeHtml(JSON.stringify(t.text))} <span class="text-slate-500">L${t.line}</span></span>`;
-                    listEl.appendChild(item);
-                });
-            } catch (err) {
-                listEl.innerHTML = `<div class="col-span-2 text-rose-400 font-semibold">Lexer Error (Line ${err.line}): ${escapeHtml(err.message)}</div>`;
-            }
-            tokensModal.classList.remove("hidden");
-        });
-        document.getElementById("btn-close-tokens").addEventListener("click", () => tokensModal.classList.add("hidden"));
-        tokensModal.addEventListener("click", (e) => { if (e.target === tokensModal) tokensModal.classList.add("hidden"); });
-
-        // Initialize Default Program on Load
-        textarea.value = EXAMPLES.welcome;
-        syncEditor();
+        // Init
+        codeInput.value = EXAMPLE_ITEMS[0].code;
+        filenameInput.value = EXAMPLE_ITEMS[0].file;
+        renderEditor();
+        renderExamples("all");
+        renderSyntax("all");
     })();
     </script>
 </body>
